@@ -5,6 +5,30 @@
 
 gsap.registerPlugin(ScrollTrigger);
 
+/* =========================================================
+   SMOOTH SCROLL — LENIS
+   Synced with ScrollTrigger like in class (no autoRaf,
+   GSAP's ticker moves it). Not used with reduced motion.
+   ========================================================= */
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
+
+let lenis = null;
+
+if (!prefersReducedMotion) {
+  lenis = new Lenis({ lerp: 0.1 });
+
+  lenis.on("scroll", ScrollTrigger.update);
+
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+
+  gsap.ticker.lagSmoothing(0);
+}
+
 const root = document.querySelector("#intro");
 const stage = root?.querySelector("[data-stage]");
 const track = root?.querySelector("[data-track]");
@@ -44,41 +68,6 @@ if (root && stage && track && figs.length) {
   const mm = gsap.matchMedia();
 
   mm.add("(prefers-reduced-motion: no-preference)", () => {
-    const lenis = new Lenis({ lerp: 0.1 });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tick = (time) => lenis.raf(time * 1000);
-
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    const abortController = new AbortController();
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener(
-        "click",
-        (event) => {
-          const id = anchor.getAttribute("href");
-          const target =
-            id && id.length > 1 ? document.querySelector(id) : null;
-
-          if (target) {
-            event.preventDefault();
-
-            // Pinned sections move down inside their pin-spacer,
-            // so we scroll to where the pin starts instead.
-            const pinned = ScrollTrigger.getAll().find(
-              (trigger) => trigger.pin === target,
-            );
-
-            lenis.scrollTo(pinned ? pinned.start : target);
-          }
-        },
-        { signal: abortController.signal },
-      );
-    });
-
     const first = figs[0];
     const last = figs[figs.length - 1];
 
@@ -374,12 +363,9 @@ if (root && stage && track && figs.length) {
     });
 
     return () => {
-      abortController.abort();
-      gsap.ticker.remove(tick);
       gsap.ticker.remove(loop);
       ScrollTrigger.removeEventListener("refresh", onRefresh);
       clones.forEach((clone) => clone.remove());
-      lenis.destroy();
     };
   });
 
@@ -426,6 +412,125 @@ gsap.utils.toArray("[data-reveal]").forEach((element) => {
     },
   );
 });
+
+/* =========================================================
+   NAVIGATION — SMOOTH SCROLL TO EACH SECTION
+   Every link that starts with # (desktop menu, logo,
+   mobile menu and gems) scrolls with lenis.scrollTo().
+   ========================================================= */
+
+function scrollToSection(id) {
+  const target = document.querySelector(id);
+
+  // Casting, Finish and The piece don't exist yet, so we do nothing
+  if (!target) return;
+
+  if (!lenis) {
+    // Reduced motion: jump straight to the section
+    target.scrollIntoView();
+    return;
+  }
+
+  // Pinned sections move down inside their pin-spacer,
+  // so we scroll to where the pin starts instead.
+  const pinned = ScrollTrigger.getAll().find(
+    (trigger) => trigger.pin === target,
+  );
+
+  // If the mobile menu stopped Lenis, we start it again first
+  lenis.start();
+  lenis.scrollTo(pinned ? pinned.start : target, { duration: 1.6 });
+}
+
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const id = link.getAttribute("href");
+
+    if (id.length < 2) return;
+
+    event.preventDefault();
+    scrollToSection(id);
+  });
+});
+
+/* =========================================================
+   MOBILE MENU (HAMBURGER)
+   ========================================================= */
+
+(() => {
+  const menuButton = document.querySelector("#menu-toggle");
+  const menu = document.querySelector("#mobile-menu");
+  const backdrop = document.querySelector("[data-menu-backdrop]");
+
+  if (!menuButton || !menu || !backdrop) return;
+
+  const menuLinks = Array.from(menu.querySelectorAll("a"));
+  let closeTimer = 0;
+
+  function openMenu() {
+    clearTimeout(closeTimer);
+
+    menuLinks.forEach((link) => link.classList.remove("is-pressed"));
+    menu.classList.remove("has-pressed");
+
+    menu.classList.add("is-open");
+    backdrop.classList.add("is-open");
+    menuButton.setAttribute("aria-expanded", "true");
+    menuButton.setAttribute("aria-label", "Close menu");
+
+    // The page behind doesn't scroll while the menu is open
+    if (lenis) lenis.stop();
+  }
+
+  function closeMenu() {
+    clearTimeout(closeTimer);
+
+    menu.classList.remove("is-open");
+    backdrop.classList.remove("is-open");
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open menu");
+
+    if (lenis) lenis.start();
+  }
+
+  menuButton.addEventListener("click", () => {
+    if (menu.classList.contains("is-open")) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
+
+  // Tap on the dark layer to close
+  backdrop.addEventListener("click", closeMenu);
+
+  // Escape closes the menu
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.classList.contains("is-open")) {
+      closeMenu();
+      menuButton.focus();
+    }
+  });
+
+  // The link turns blue, the page starts scrolling behind
+  // the menu (scrollToSection above) and then the menu closes.
+  menuLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      menuLinks.forEach((item) => item.classList.remove("is-pressed"));
+      link.classList.add("is-pressed");
+      menu.classList.add("has-pressed");
+
+      closeTimer = setTimeout(closeMenu, prefersReducedMotion ? 0 : 450);
+    });
+  });
+
+  // If the screen gets bigger than md, the desktop menu is back
+  window
+    .matchMedia("(min-width: 768px)")
+    .addEventListener("change", (event) => {
+      if (event.matches) closeMenu();
+    });
+})();
 
 /* =========================================================
    NAVIGATION — ACTIVE SECTION INDICATOR

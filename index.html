@@ -38,7 +38,11 @@
     <!-- ===================== NAVIGATION ===================== -->
 
     <header class="site-header" data-site-header>
-      <nav class="site-nav site-nav--left" aria-label="Journey navigation">
+      <!-- Desktop menu: hidden on mobile, visible from md -->
+      <nav
+        class="site-nav site-nav--left hidden md:flex"
+        aria-label="Journey navigation"
+      >
         <a href="#intro" data-nav-link>Journey</a>
         <a href="#wax" data-nav-link>Wax</a>
         <a href="#stone" data-nav-link>Stone</a>
@@ -55,14 +59,71 @@
       </a>
 
       <nav
-        class="site-nav site-nav--right"
+        class="site-nav site-nav--right hidden md:flex"
         aria-label="Making process navigation"
       >
         <a href="#casting" data-nav-link>Casting</a>
         <a href="#finish" data-nav-link>Finish</a>
         <a href="#piece" data-nav-link>The piece</a>
       </nav>
+
+      <!-- Hamburger button: only on mobile -->
+      <button
+        id="menu-toggle"
+        class="menu-toggle md:hidden"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <span class="menu-toggle__line"></span>
+        <span class="menu-toggle__line"></span>
+        <span class="menu-toggle__line"></span>
+      </button>
     </header>
+
+    <!-- Mobile dropdown menu + dark layer over the page -->
+    <div class="menu-backdrop md:hidden" data-menu-backdrop></div>
+
+    <nav id="mobile-menu" class="mobile-menu md:hidden" aria-label="Menu">
+      <ol class="mobile-menu__list">
+        <li>
+          <a href="#intro" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">01</span>Journey
+          </a>
+        </li>
+        <li>
+          <a href="#wax" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">02</span>Wax
+          </a>
+        </li>
+        <li>
+          <a href="#stone" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">03</span>Stone
+          </a>
+        </li>
+        <li>
+          <a href="#setting" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">04</span>Setting
+          </a>
+        </li>
+        <li>
+          <a href="#casting" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">05</span>Casting
+          </a>
+        </li>
+        <li>
+          <a href="#finish" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">06</span>Finish
+          </a>
+        </li>
+        <li>
+          <a href="#piece" class="mobile-menu__link" data-nav-link>
+            <span class="mobile-menu__number">07</span>The piece
+          </a>
+        </li>
+      </ol>
+    </nav>
 
     <main>
       <!-- ===================== JOURNEY / INTRO ===================== -->
@@ -258,7 +319,10 @@
             data-particles
             aria-hidden="true"
           ></canvas>
-          <p class="wax-hint">MOVE YOUR CURSOR TO EXPLORE</p>
+          <p class="wax-hint">
+            <span class="wax-hint__mouse">MOVE YOUR CURSOR TO EXPLORE</span>
+            <span class="wax-hint__touch">TOUCH THE RING TO EXPLORE</span>
+          </p>
         </div>
       </section>
 
