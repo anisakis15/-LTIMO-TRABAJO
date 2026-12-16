@@ -16,6 +16,7 @@ if (container && canvas && particlesCanvas) {
     console.error("Simuero wax: 2D particle canvas could not be initialized.");
   } else {
     const scene = new THREE.Scene();
+
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
     const renderer = new THREE.WebGLRenderer({
@@ -26,9 +27,11 @@ if (container && canvas && particlesCanvas) {
     });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
     renderer.setClearColor(0x000000, 0);
 
     const CUT_COUNT = 8;
+
     const cutValues = Array.from(
       { length: CUT_COUNT },
       () => new THREE.Vector4(10, 10, 0, 0),
@@ -88,19 +91,26 @@ if (container && canvas && particlesCanvas) {
           3.14159265
         );
 
-        float angularInfluence = exp(-angleDiff * angleDiff * 28.0);
+        float angularInfluence =
+          exp(-angleDiff * angleDiff * 28.0);
+
         float radialInfluence = exp(
           -pow((pointerRadius - 0.285) / 0.16, 2.0)
         );
 
-        float contact = angularInfluence * radialInfluence * uHover;
+        float contact =
+          angularInfluence * radialInfluence * uHover;
 
         vec2 radialDirection = vec2(cos(a), sin(a));
-        vec2 safeVelocity = uVelocity / max(length(uVelocity), 0.0001);
+
+        vec2 safeVelocity =
+          uVelocity / max(length(uVelocity), 0.0001);
+
         float drag = dot(safeVelocity, radialDirection);
         float speed = min(length(uVelocity), 0.35);
 
-        float deformation = contact * (0.055 + speed * 0.18);
+        float deformation =
+          contact * (0.055 + speed * 0.18);
 
         outer += deformation * (0.8 + drag * 0.5);
         inner -= deformation * 0.18;
@@ -110,9 +120,12 @@ if (container && canvas && particlesCanvas) {
         // Temporary notches where pieces have detached.
         for (int i = 0; i < 8; i++) {
           vec4 cut = uCuts[i];
+
           if (cut.w > 0.001) {
             float cutRadius = cut.z * cut.w;
-            float cutDistance = length(p - cut.xy) - cutRadius;
+            float cutDistance =
+              length(p - cut.xy) - cutRadius;
+
             d = max(d, -cutDistance);
           }
         }
@@ -127,7 +140,9 @@ if (container && canvas && particlesCanvas) {
         float d = ringShape(p, uTime);
         float edge = fwidth(d);
 
-        float alpha = 1.0 - smoothstep(-edge, edge, d);
+        float alpha =
+          1.0 - smoothstep(-edge, edge, d);
+
         gl_FragColor = vec4(BLUE, alpha);
       }
     `;
@@ -141,15 +156,19 @@ if (container && canvas && particlesCanvas) {
     });
 
     const geometry = new THREE.PlaneGeometry(2, 2);
+
     scene.add(new THREE.Mesh(geometry, material));
 
     let targetHover = 0;
+
     const targetVelocity = new THREE.Vector2(0, 0);
+
     let previousX = null;
     let previousY = null;
     let previousTime = 0;
     let lastSpawn = 0;
     let cutIndex = 0;
+
     let particles = [];
 
     const MAX_PARTICLES = 55;
@@ -158,26 +177,38 @@ if (container && canvas && particlesCanvas) {
       return Math.random() * (max - min) + min;
     }
 
+    /* ---------- RESIZE ---------- */
+
     function resize() {
       const rect = container.getBoundingClientRect();
+
       if (!rect.width || !rect.height) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       renderer.setPixelRatio(dpr);
       renderer.setSize(rect.width, rect.height, false);
+
       uniforms.uAspect.value = rect.width / rect.height;
 
       particlesCanvas.width = Math.round(rect.width * dpr);
+
       particlesCanvas.height = Math.round(rect.height * dpr);
+
       particlesCanvas.style.width = `${rect.width}px`;
+
       particlesCanvas.style.height = `${rect.height}px`;
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     const resizeObserver = new ResizeObserver(resize);
+
     resizeObserver.observe(container);
+
     resize();
+
+    /* ---------- CREATE DETACHED FRAGMENTS ---------- */
 
     function createFragment(x, y, radialX, radialY, speed, shaderX, shaderY) {
       if (particles.length >= MAX_PARTICLES) return;
@@ -196,8 +227,11 @@ if (container && canvas && particlesCanvas) {
       particles.push({
         x,
         y,
+
         vx: radialX * random(45, 105) + random(-18, 18) * Math.min(speed, 1),
+
         vy: radialY * random(45, 105) + random(-18, 18) * Math.min(speed, 1),
+
         rotation: random(0, Math.PI),
         rotationSpeed: random(-4, 4),
         size,
@@ -207,24 +241,32 @@ if (container && canvas && particlesCanvas) {
       });
 
       const cut = uniforms.uCuts.value[cutIndex];
+
       cut.set(shaderX, shaderY, random(0.012, 0.022), 1);
+
       cutIndex = (cutIndex + 1) % CUT_COUNT;
     }
 
+    /* ---------- POINTER INTERACTION ---------- */
+
     function pointerMove(event) {
       const rect = canvas.getBoundingClientRect();
+
       if (!rect.width || !rect.height) return;
 
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
 
       const px = (x / rect.width - 0.5) * uniforms.uAspect.value;
+
       const py = 1 - y / rect.height - 0.5;
+
       const radius = Math.hypot(px, py);
 
       const touching = radius > 0.185 && radius < 0.405;
 
       const now = performance.now();
+
       let dx = 0;
       let dy = 0;
       let speed = 0;
@@ -232,11 +274,14 @@ if (container && canvas && particlesCanvas) {
       if (previousX !== null && previousY !== null) {
         dx = x - previousX;
         dy = y - previousY;
+
         const elapsed = Math.max(now - previousTime, 1);
+
         speed = Math.hypot(dx, dy) / elapsed;
       }
 
       uniforms.uPointer.value.set(px, py);
+
       targetHover = touching ? 1 : 0;
 
       targetVelocity
@@ -267,6 +312,7 @@ if (container && canvas && particlesCanvas) {
     function pointerLeave() {
       targetHover = 0;
       targetVelocity.set(0, 0);
+
       previousX = null;
       previousY = null;
       previousTime = 0;
@@ -276,15 +322,18 @@ if (container && canvas && particlesCanvas) {
     canvas.addEventListener("pointerdown", pointerMove);
     canvas.addEventListener("pointerleave", pointerLeave);
 
+    /* ---------- UPDATE FRAGMENTS ---------- */
+
     function updateParticles(delta) {
       const rect = container.getBoundingClientRect();
+
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      for (const cut of uniforms.uCuts.value) {
+      uniforms.uCuts.value.forEach((cut) => {
         if (cut.w > 0) {
           cut.w = Math.max(0, cut.w - delta * 1.15);
         }
-      }
+      });
 
       for (const particle of particles) {
         particle.x += particle.vx * delta;
@@ -292,27 +341,36 @@ if (container && canvas && particlesCanvas) {
 
         particle.vx *= Math.pow(0.975, delta * 60);
         particle.vy *= Math.pow(0.975, delta * 60);
+
         particle.vy += 10 * delta;
 
         particle.rotation += particle.rotationSpeed * delta;
+
         particle.life -= particle.decay * delta;
 
         if (particle.life <= 0) continue;
 
         ctx.save();
+
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.rotation);
+
         ctx.globalAlpha = Math.min(1, particle.life * 1.7);
+
         ctx.fillStyle = "#292F87";
 
         ctx.beginPath();
 
         particle.vertices.forEach((vertex, index) => {
           const vx = Math.cos(vertex.angle) * particle.size * vertex.radius;
+
           const vy = Math.sin(vertex.angle) * particle.size * vertex.radius;
 
-          if (index === 0) ctx.moveTo(vx, vy);
-          else ctx.lineTo(vx, vy);
+          if (index === 0) {
+            ctx.moveTo(vx, vy);
+          } else {
+            ctx.lineTo(vx, vy);
+          }
         });
 
         ctx.closePath();
@@ -323,7 +381,10 @@ if (container && canvas && particlesCanvas) {
       particles = particles.filter((particle) => particle.life > 0);
     }
 
+    /* ---------- ANIMATION ---------- */
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     uniforms.uReduced.value = reducedMotion.matches ? 1 : 0;
 
     const motionChange = (event) => {
@@ -333,6 +394,7 @@ if (container && canvas && particlesCanvas) {
     reducedMotion.addEventListener("change", motionChange);
 
     const clock = new THREE.Clock();
+
     let animationId = 0;
 
     function animate() {
@@ -347,13 +409,17 @@ if (container && canvas && particlesCanvas) {
       uniforms.uHover.value += (targetHover - uniforms.uHover.value) * 0.09;
 
       uniforms.uVelocity.value.lerp(targetVelocity, 0.15);
+
       targetVelocity.multiplyScalar(0.92);
 
       updateParticles(delta);
+
       renderer.render(scene, camera);
     }
 
     animate();
+
+    /* ---------- CLEANUP ---------- */
 
     window.addEventListener(
       "pagehide",
@@ -362,8 +428,11 @@ if (container && canvas && particlesCanvas) {
         resizeObserver.disconnect();
 
         canvas.removeEventListener("pointermove", pointerMove);
+
         canvas.removeEventListener("pointerdown", pointerMove);
+
         canvas.removeEventListener("pointerleave", pointerLeave);
+
         reducedMotion.removeEventListener("change", motionChange);
 
         geometry.dispose();

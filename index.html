@@ -10,11 +10,15 @@
     />
 
     <link
-      href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="assets/fonts/Satoshi-Variable.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
     />
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+
     <style type="text/tailwindcss">
       @theme {
         --color-paper: #ffffff;
@@ -31,25 +35,38 @@
   </head>
 
   <body class="bg-paper text-ink font-body antialiased">
-    <header
-      class="fixed inset-x-0 top-0 z-20 flex justify-center pt-4 md:pt-6 pointer-events-none"
-    >
-      <a
-        href="#intro"
-        data-logo
-        class="pointer-events-auto rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-      >
+    <!-- ===================== NAVIGATION ===================== -->
+
+    <header class="site-header" data-site-header>
+      <nav class="site-nav site-nav--left" aria-label="Journey navigation">
+        <a href="#intro" data-nav-link>Journey</a>
+        <a href="#wax" data-nav-link>Wax</a>
+        <a href="#stone" data-nav-link>Stone</a>
+        <a href="#setting" data-nav-link>Setting</a>
+      </nav>
+
+      <a href="#intro" class="site-logo" data-logo aria-label="Simuero home">
         <img
           src="https://ik.imagekit.io/anisa15/white-logo-simuero-craftsmanship.svg"
           alt="Simuero"
-          width="130"
-          height="26"
-          class="h-5 w-auto invert md:h-7"
+          width="140"
+          height="30"
         />
       </a>
+
+      <nav
+        class="site-nav site-nav--right"
+        aria-label="Making process navigation"
+      >
+        <a href="#casting" data-nav-link>Casting</a>
+        <a href="#finish" data-nav-link>Finish</a>
+        <a href="#piece" data-nav-link>The piece</a>
+      </nav>
     </header>
 
     <main>
+      <!-- ===================== JOURNEY / INTRO ===================== -->
+
       <section id="intro" class="intro" aria-labelledby="intro-title">
         <div
           class="intro__stage relative h-svh w-full overflow-hidden"
@@ -208,6 +225,8 @@
         </div>
       </section>
 
+      <!-- ===================== WAX SECTION ===================== -->
+
       <section id="wax" class="wax-section">
         <div class="wax-section__content">
           <p class="wax-section__eyebrow" data-reveal>
@@ -234,21 +253,101 @@
             data-liquid
             aria-label="Interactive liquid wax shape"
           ></canvas>
-
           <canvas
             class="wax-particles"
             data-particles
             aria-hidden="true"
           ></canvas>
-
           <p class="wax-hint">MOVE YOUR CURSOR TO EXPLORE</p>
+        </div>
+      </section>
+
+      <!-- ===================== STONE SECTION ===================== -->
+
+      <section id="stone" class="stone-section" aria-labelledby="stone-title">
+        <div class="stone-copy">
+          <p class="stone-eyebrow">03 — THE BEAUTY OF STONE</p>
+
+          <h2 id="stone-title" class="sr-only">The beauty of stone</h2>
+
+          <p>
+            Each gemstone is carefully cut and shaped to reveal its natural
+            beauty. Through precise cuts and delicate craftsmanship, raw stones
+            are transformed into unique pieces, ready to become part of the
+            jewel.
+          </p>
+        </div>
+
+        <div class="gem-field" data-gem-field aria-label="Falling gemstones">
+          <a
+            class="gem gem--one"
+            href="#setting"
+            aria-label="Explore gemstone one"
+          >
+            <img
+              src="https://ik.imagekit.io/anisa15/gem%203.png"
+              alt="Faceted warm pink gemstone"
+              draggable="false"
+            />
+          </a>
+
+          <a
+            class="gem gem--two"
+            href="#setting"
+            aria-label="Explore gemstone two"
+          >
+            <img
+              src="https://ik.imagekit.io/anisa15/gem%205.png?updatedAt=1797446589447"
+              alt="Deep red faceted gemstone"
+              draggable="false"
+            />
+          </a>
+
+          <a
+            class="gem gem--three"
+            href="#setting"
+            aria-label="Explore gemstone three"
+          >
+            <img
+              src="https://ik.imagekit.io/anisa15/gem%204.png?updatedAt=1797446589411"
+              alt="Green faceted gemstone"
+              draggable="false"
+            />
+          </a>
+
+          <a
+            class="gem gem--four"
+            href="#setting"
+            aria-label="Explore gemstone four"
+          >
+            <img
+              src="https://ik.imagekit.io/anisa15/gem%201.png?updatedAt=1797446589410"
+              alt="Pink oval gemstone"
+              draggable="false"
+            />
+          </a>
+
+          <a
+            class="gem gem--five"
+            href="#setting"
+            aria-label="Explore gemstone five"
+          >
+            <img
+              src="https://ik.imagekit.io/anisa15/gem%202.png?updatedAt=1797446589386"
+              alt="Small pale multicoloured gemstone"
+              draggable="false"
+            />
+          </a>
         </div>
       </section>
     </main>
 
+    <!-- ===================== LIBRARIES ===================== -->
+
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+
     <script src="main.js"></script>
     <script type="module" src="wax-liquid.js"></script>
   </body>
