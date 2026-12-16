@@ -1,0 +1,288 @@
+/* =========================================================
+   SIMUERO — STYLES
+   Tailwind v4 layers + project components
+   ========================================================= */
+
+@layer theme, base, components, utilities, animations, motion;
+
+/* ---------- BASE ---------- */
+@layer base {
+  @font-face {
+    font-family: "Satoshi";
+    src: url("assets/fonts/Satoshi-Variable.ttf") format("truetype");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+/* ---------- INTRO COMPONENTS ---------- */
+@layer components {
+  .intro__track {
+    will-change: transform;
+  }
+
+  .fig {
+    flex: none;
+    height: calc(var(--base) * var(--k, 1));
+    aspect-ratio: var(--ar, 0.75);
+    background: var(--tone, #ddd);
+    overflow: hidden;
+    transform-origin: center;
+    transform-style: preserve-3d;
+    will-change: transform;
+    box-shadow: 0 14px 30px -14px rgb(0 0 0 / calc(var(--lift, 0) * 0.45));
+  }
+
+  .fig img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .fig:nth-child(1) {
+    --dur: 6.5s;
+    --delay: -1s;
+  }
+  .fig:nth-child(2) {
+    --dur: 8s;
+    --delay: -3s;
+  }
+  .fig:nth-child(3) {
+    --dur: 7s;
+    --delay: -2s;
+  }
+  .fig:nth-child(4) {
+    --dur: 9s;
+    --delay: -5s;
+  }
+  .fig:nth-child(5) {
+    --dur: 7.5s;
+    --delay: -4s;
+  }
+  .fig:nth-child(6) {
+    --dur: 8.5s;
+    --delay: -6s;
+  }
+  .fig:nth-child(7) {
+    --dur: 6s;
+    --delay: -2.5s;
+  }
+  .fig:nth-child(8) {
+    --dur: 9.5s;
+    --delay: -7s;
+  }
+}
+
+/* ---------- INTRO FLOATING ANIMATION ---------- */
+@layer animations {
+  @keyframes float {
+    from {
+      translate: calc(var(--amp, 1) * -3px) calc(var(--amp, 1) * -5px);
+    }
+    to {
+      translate: calc(var(--amp, 1) * 3px) calc(var(--amp, 1) * 5px);
+    }
+  }
+
+  .intro__stage {
+    --amp: 1;
+  }
+
+  .fig {
+    animation: float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite
+      alternate;
+  }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@layer motion {
+  @media (prefers-reduced-motion: reduce) {
+    .fig {
+      animation: none;
+    }
+
+    .intro__stage {
+      height: auto;
+      min-height: 100svh;
+      overflow: visible;
+      padding-bottom: 4rem;
+    }
+
+    .intro__track {
+      width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .fig {
+      scroll-snap-align: start;
+    }
+
+    .fig:focus-visible,
+    .intro__track:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* ===================== WAX SECTION ===================== */
+
+.wax-section {
+  position: relative;
+  min-height: 100svh;
+  background: #fff;
+  color: #111;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 130px 20px 70px;
+}
+
+.wax-section__content {
+  position: absolute;
+  z-index: 3;
+  top: clamp(125px, 15vh, 190px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 650px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.wax-section__eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  margin-bottom: 18px;
+}
+
+.wax-section__content h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 54px);
+  font-weight: 500;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+
+.wax-section__description {
+  max-width: 470px;
+  margin: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ---------- LIQUID CANVAS ---------- */
+
+.wax-interaction {
+  position: relative;
+  width: min(90vw, 680px);
+  height: min(76svh, 700px);
+  margin-top: 100px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.wax-canvas,
+.wax-particles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wax-canvas {
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.wax-particles {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- INSTRUCTION ---------- */
+
+.wax-hint {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: #777;
+  pointer-events: none;
+}
+
+/* ---------- SCROLL REVEALS ---------- */
+
+[data-reveal] {
+  will-change: transform, opacity, filter;
+}
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 768px) {
+  .wax-section {
+    min-height: 100svh;
+    padding: 100px 12px 50px;
+  }
+
+  .wax-section__content {
+    top: 14%;
+    width: 90%;
+  }
+
+  .wax-section__content h2 {
+    font-size: clamp(27px, 7vw, 38px);
+  }
+
+  .wax-section__description {
+    font-size: 12px;
+  }
+
+  .wax-interaction {
+    width: 100%;
+    height: 55svh;
+    margin-top: 130px;
+  }
+
+  .wax-hint {
+    bottom: -3%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wax-section {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    will-change: auto;
+  }
+}
