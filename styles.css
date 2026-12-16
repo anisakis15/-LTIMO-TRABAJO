@@ -387,6 +387,11 @@
   pointer-events: auto;
   transform: translate3d(0, -180px, 0) rotate(var(--rotation, 0deg));
   transform-origin: center;
+  /* used when the gems fall away on scroll */
+  --fall-y: 0px;
+  --fall-r: 0deg;
+  translate: 0 var(--fall-y);
+  rotate: var(--fall-r);
   will-change: transform;
   touch-action: manipulation;
 }
@@ -435,6 +440,82 @@
   outline: 1px solid #292f87;
   outline-offset: 7px;
   border-radius: 50%;
+}
+
+/* =========================================================
+   SETTING / RINGS THAT CHANGE SHAPE
+   ========================================================= */
+
+.setting-section {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  color: #171717;
+}
+
+.setting-stage {
+  position: relative;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.5svh, 36px);
+  /* extra top padding so the group sits centred in the space under the menu */
+  padding: 98px 20px 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+.setting-copy {
+  width: min(470px, 100%);
+  text-align: center;
+}
+
+.setting-eyebrow {
+  margin: 0 0 24px;
+  color: #292f87;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  letter-spacing: 0.19em;
+}
+
+.setting-copy > p:last-child {
+  margin: 0;
+  font-size: clamp(17px, 1.65vw, 24px);
+  font-weight: 400;
+  line-height: 1.38;
+  letter-spacing: -0.025em;
+}
+
+.ring-morph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ring-morph__svg {
+  display: block;
+  width: min(38vw, 46svh, 440px);
+  height: auto;
+  overflow: visible;
+}
+
+.ring-line {
+  fill: none;
+  stroke: #171717;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.setting-materials {
+  margin-top: 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #777;
 }
 
 /* =========================================================
@@ -583,6 +664,29 @@
   .wax-hint {
     bottom: -3%;
   }
+
+  .setting-stage {
+    gap: 22px;
+    padding: 82px 20px 0;
+  }
+
+  .setting-copy {
+    width: min(78vw, 390px);
+  }
+
+  .setting-eyebrow {
+    margin-bottom: 17px;
+    font-size: 9px;
+  }
+
+  .setting-copy > p:last-child {
+    font-size: clamp(16px, 4.2vw, 20px);
+    line-height: 1.4;
+  }
+
+  .ring-morph__svg {
+    width: min(80vw, 42svh);
+  }
 }
 
 /* ---------- REDUCED MOTION ---------- */
@@ -603,5 +707,10 @@
 
   [data-reveal] {
     will-change: auto;
+  }
+
+  .setting-stage {
+    height: auto;
+    min-height: 100svh;
   }
 }

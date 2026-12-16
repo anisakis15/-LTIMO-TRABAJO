@@ -65,7 +65,14 @@ if (root && stage && track && figs.length) {
 
           if (target) {
             event.preventDefault();
-            lenis.scrollTo(target);
+
+            // Pinned sections move down inside their pin-spacer,
+            // so we scroll to where the pin starts instead.
+            const pinned = ScrollTrigger.getAll().find(
+              (trigger) => trigger.pin === target,
+            );
+
+            lenis.scrollTo(pinned ? pinned.start : target);
           }
         },
         { signal: abortController.signal },
@@ -620,6 +627,49 @@ gsap.utils.toArray("[data-reveal]").forEach((element) => {
 
   observer.observe(section);
 
+  // After a while of scrolling, the gems fall again and leave the screen.
+  // The section stays pinned so you can see them go. Scrolling up brings them back.
+  // We move --fall-y (CSS "translate"), so it works on top of the physics transform.
+  if (!reducedMotion.matches) {
+    const exit = gsap.timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=150%",
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // Short pause: the gems stay on the floor for a moment.
+    exit.to({}, { duration: 0.5 });
+
+    gems.forEach((gem, index) => {
+      const start = 0.5 + index * 0.15;
+
+      // A small jump up and then they fall out of the bottom.
+      exit
+        .to(
+          gem,
+          { "--fall-y": "-40px", duration: 0.2, ease: "power1.out" },
+          start,
+        )
+        .to(
+          gem,
+          {
+            "--fall-y": () => field.clientHeight + 260 + "px",
+            "--fall-r": index % 2 ? "38deg" : "-42deg",
+            duration: 0.6,
+            ease: "power2.in",
+          },
+          start + 0.2,
+        );
+    });
+  }
+
   window.addEventListener("resize", () => {
     if (!started) return;
 
@@ -640,5 +690,173 @@ gsap.utils.toArray("[data-reveal]").forEach((element) => {
       active = true;
       rafId = requestAnimationFrame(render);
     }
+  });
+})();
+
+/* =========================================================
+   SETTING — RINGS THAT CHANGE SHAPE ON SCROLL
+   Points come from rings-data.js. Each line has 120 points,
+   so we mix the points of one ring with the next one.
+   ========================================================= */
+
+(() => {
+  const section = document.querySelector("#setting");
+  const stage = section?.querySelector("[data-setting-stage]");
+  const lines = section
+    ? Array.from(section.querySelectorAll(".ring-line"))
+    : [];
+  const materialLabel = section?.querySelector("[data-material-name]");
+  const copyItems = section
+    ? Array.from(section.querySelectorAll(".setting-copy > p"))
+    : [];
+
+  if (!section || !stage || !lines.length) return;
+  if (typeof RING_CHANGES === "undefined") return;
+
+  // One material for each ring, A to F
+  const MATERIALS = [
+    "Microcrystalline jeweller’s wax",
+    "Kaolin white clay",
+    "Rose quartz",
+    "Madagascar blue sapphire",
+    "925 sterling silver",
+    "18k recycled gold",
+  ];
+
+  let currentMaterial = 0;
+
+  // The name changes when the new ring has almost settled
+  function showMaterial(index, t) {
+    let next = currentMaterial;
+
+    if (t > 0.85) next = index + 1;
+    if (t < 0.15) next = index;
+
+    if (next === currentMaterial || !materialLabel) return;
+
+    currentMaterial = next;
+
+    if (reducedMotion.matches) {
+      materialLabel.textContent = MATERIALS[next];
+      return;
+    }
+
+    gsap
+      .timeline()
+      .to(materialLabel, {
+        autoAlpha: 0,
+        y: -6,
+        duration: 0.2,
+        ease: "power2.in",
+        overwrite: true,
+      })
+      .add(() => {
+        materialLabel.textContent = MATERIALS[next];
+      })
+      .to(materialLabel, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.35,
+        ease: "power2.out",
+      });
+  }
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Starts and ends slowly, like on Dirty Hands
+  const smooth = (t) => t * t * (3 - 2 * t);
+
+  function toPath(points, close) {
+    let d = "M " + points[0][0].toFixed(1) + " " + points[0][1].toFixed(1);
+
+    for (let i = 1; i < points.length; i++) {
+      d += " L " + points[i][0].toFixed(1) + " " + points[i][1].toFixed(1);
+    }
+
+    return close ? d + " Z" : d;
+  }
+
+  // progress goes from 0 (ring A) to 5 (ring F)
+  function drawRings(progress) {
+    const index = Math.min(RING_CHANGES.length - 1, Math.floor(progress));
+
+    // Each ring stays still for a moment before it changes.
+    const t = smooth(clamp01((progress - index - 0.15) / 0.7));
+
+    let used = 0;
+
+    RING_CHANGES[index].forEach((strand) => {
+      const points = strand.from.map((point, i) => [
+        lerp(point[0], strand.to[i][0], t),
+        lerp(point[1], strand.to[i][1], t),
+      ]);
+
+      const line = lines[used];
+      used++;
+
+      line.setAttribute("d", toPath(points, !strand.open));
+      line.style.opacity = 1;
+
+      // Lines that disappear on the way to the open ring shrink and fade out
+      if (strand.fade) {
+        line.style.opacity = clamp01(1 - t * 2.1);
+      }
+
+      // The open ring: the line that closes it fades out while it opens.
+      if (strand.open) {
+        const closing = lines[used];
+        used++;
+
+        closing.setAttribute(
+          "d",
+          toPath([points[points.length - 1], points[0]], false),
+        );
+        closing.style.opacity = clamp01(1 - t * 2.5);
+      }
+    });
+
+    for (let i = used; i < lines.length; i++) {
+      lines[i].setAttribute("d", "");
+    }
+
+    showMaterial(index, t);
+  }
+
+  drawRings(0);
+
+  if (reducedMotion.matches) return;
+
+  gsap.fromTo(
+    copyItems,
+    { y: 38, autoAlpha: 0, filter: "blur(4px)" },
+    {
+      y: 0,
+      autoAlpha: 1,
+      filter: "blur(0px)",
+      duration: 0.9,
+      stagger: 0.12,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: section,
+        start: "top 70%",
+        toggleActions: "play none none reverse",
+      },
+    },
+  );
+
+  const morph = { progress: 0 };
+
+  gsap.to(morph, {
+    progress: RING_CHANGES.length,
+    ease: "none",
+    onUpdate: () => drawRings(morph.progress),
+    scrollTrigger: {
+      trigger: stage,
+      start: "top top",
+      end: "+=500%",
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+    },
   });
 })();

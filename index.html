@@ -340,6 +340,52 @@
           </a>
         </div>
       </section>
+
+      <!-- ===================== SETTING SECTION ===================== -->
+
+      <section
+        id="setting"
+        class="setting-section"
+        aria-labelledby="setting-title"
+      >
+        <div class="setting-stage" data-setting-stage>
+          <div class="ring-morph">
+            <svg
+              class="ring-morph__svg"
+              viewBox="0 0 200 200"
+              aria-hidden="true"
+              data-ring-svg
+            >
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+              <path class="ring-line"></path>
+            </svg>
+          </div>
+
+          <div class="setting-copy">
+            <p class="setting-eyebrow">04 — WHERE MATERIALS MEET</p>
+
+            <h2 id="setting-title" class="sr-only">Where materials meet</h2>
+
+            <p>
+              Metal and stone come together in the setting. Every band, claw and
+              curve is shaped around its gem, until both materials hold each
+              other and become a single piece.
+            </p>
+          </div>
+
+          <!-- Materials the brand uses, taken from the site copy and the Figma -->
+          <!-- One material name at a time, it changes with the rings -->
+          <p class="setting-materials" data-material-name>
+            Microcrystalline jeweller&rsquo;s wax
+          </p>
+        </div>
+      </section>
     </main>
 
     <!-- ===================== LIBRARIES ===================== -->
@@ -348,6 +394,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 
+    <script src="rings-data.js"></script>
     <script src="main.js"></script>
     <script type="module" src="wax-liquid.js"></script>
   </body>
