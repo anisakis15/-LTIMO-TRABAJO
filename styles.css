@@ -26,7 +26,8 @@
 
   @media (min-width: 768px) {
     :root {
-      --header-height: 98px;
+      /* Slimmer menu on tablet and desktop */
+      --header-height: 70px;
     }
   }
 
@@ -689,6 +690,154 @@
     text-align: center;
   }
 
+  /* ---------- CATALOG / HORIZONTAL SCROLL ---------- */
+
+  .catalog-section {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    color: #171717;
+  }
+
+  .catalog-stage {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    padding: var(--header-height) 0 32px;
+    background: #fff;
+  }
+
+  .catalog-copy {
+    width: min(78vw, 390px);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .catalog-eyebrow {
+    margin: 0 0 17px;
+    color: #292f87;
+    font-family: Georgia, serif;
+    font-size: 9px;
+    letter-spacing: 0.19em;
+  }
+
+  .catalog-title {
+    margin: 0;
+    font-size: clamp(16px, 4.2vw, 20px);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+
+  .catalog-card__link:focus-visible {
+    outline: 2px solid #292f87;
+    outline-offset: 4px;
+  }
+
+  /* Without JS (or with reduced motion) the row scrolls sideways by itself */
+  .catalog-viewport {
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  /* With the GSAP horizontal scroll, the row is moved with "x" instead */
+  /* Extra room above and below so the blur of the cards is not cut.
+     The negative margins keep the layout the same */
+  .catalog-section.is-scrubbed .catalog-viewport {
+    overflow: hidden;
+    scroll-snap-type: none;
+    padding: 24px 0;
+    margin: -24px 0;
+  }
+
+  .catalog-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    width: max-content;
+    margin: 0;
+    padding: 0 20px;
+    list-style: none;
+  }
+
+  .catalog-card {
+    flex: 0 0 auto;
+    width: min(68vw, 38svh);
+    scroll-snap-align: center;
+  }
+
+  .catalog-card__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .catalog-card__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #f5f5f3;
+  }
+
+  .catalog-card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      opacity 0.5s ease,
+      transform 0.8s ease;
+  }
+
+  /* Second photo, like on the shop cards. It shows on hover */
+  .catalog-card__img--hover {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .catalog-card__link:hover .catalog-card__img {
+      transform: scale(1.03);
+    }
+
+    .catalog-card__link:hover .catalog-card__img--hover {
+      opacity: 1;
+    }
+  }
+
+  .catalog-card__info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .catalog-card__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .catalog-card__price {
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .catalog-card__type {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
   /* ---------- TABLET (md, 768px) ---------- */
 
   @media (min-width: 768px) {
@@ -727,7 +876,7 @@
     }
 
     .site-logo img {
-      width: clamp(105px, 10vw, 140px);
+      width: clamp(96px, 8.5vw, 118px);
     }
 
     .stone-copy {
@@ -783,6 +932,33 @@
     .ring-morph__svg {
       width: min(50vw, 40svh, 440px);
     }
+
+    .catalog-stage {
+      gap: clamp(28px, 4svh, 44px);
+    }
+
+    .catalog-copy {
+      width: min(470px, 100%);
+    }
+
+    .catalog-eyebrow {
+      margin-bottom: 24px;
+      font-size: 11px;
+    }
+
+    .catalog-title {
+      font-size: clamp(17px, 1.65vw, 24px);
+      line-height: 1.38;
+    }
+
+    .catalog-track {
+      gap: 24px;
+      padding: 0 6vw;
+    }
+
+    .catalog-card {
+      width: min(40vw, 40svh);
+    }
   }
 
   /* ---------- DESKTOP (lg, 1024px) ---------- */
@@ -798,7 +974,7 @@
     }
 
     .site-nav a {
-      font-size: 15px;
+      font-size: 13px;
     }
 
     .stone-copy {
@@ -807,6 +983,15 @@
 
     .ring-morph__svg {
       width: min(38vw, 46svh, 440px);
+    }
+
+    .catalog-track {
+      gap: 28px;
+      padding: 0 clamp(28px, 5.8vw, 88px);
+    }
+
+    .catalog-card {
+      width: min(22vw, 44svh, 320px);
     }
   }
 }
@@ -844,5 +1029,9 @@
   .setting-stage {
     height: auto;
     min-height: 100svh;
+  }
+
+  .catalog-card__img {
+    transition: none;
   }
 }
