@@ -398,180 +398,279 @@
 
     }
 
-    // LOCK SCROLL DURING AUTOMATIC FALL
+ 
+// ==========================================
+// AUTOMATIC FALL + SCROLL CONTROL
+// ==========================================
 
-    function lockScroll(trigger) {
+const copy = section.querySelector(".casting-copy");
 
-        if (smoothScroll) {
+// Animation settings
 
-            smoothScroll.scrollTo(trigger.start + 1, {
-                immediate: true,
-                force: true
-            });
+const AUTO_SPEED = 1.8;
+const SCROLL_SPEED = 1.35;
+const FALL_END = 0.78;
+const REVERSE_PAUSE = 220;
 
-            smoothScroll.stop();
+const clamp = gsap.utils.clamp(0, 1);
 
-        }
+let lastProgress = 0;
+let lastMovement = 0;
+let lastDirection = 1;
 
-    }
+// INITIAL STATE
 
-    function unlockScroll() {
+simulate();
+render();
 
-        if (smoothScroll) {
+// REDUCED MOTION
 
-            smoothScroll.start();
+if (window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches) {
 
-        }
-
-    }
-
-    // AUTOMATIC ANIMATION ON ENTER
-
-    function startFalling(trigger) {
-
-        if (playing || ready) return;
-
-        playing = true;
-
-        state.progress = 0;
-
-        render();
-
-        lockScroll(trigger);
-
-        animation = gsap.to(state, {
-
-            progress: 1,
-
-            duration: duration / 1.8,
-
-            ease: "none",
-
-            onUpdate: render,
-
-            onComplete: () => {
-
-                playing = false;
-                ready = true;
-
-                unlockScroll();
-
-            }
-
-        });
-
-    }
-
-    // INITIAL STATE
-
-    simulate();
+    state.progress = 1;
     render();
 
-    // REDUCED MOTION
+    return;
 
-    if (window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches) {
+}
 
-        state.progress = 1;
-        render();
+// TEXT ENTRANCE
+
+gsap.fromTo(
+
+    copy.children,
+
+    {
+        y: 180,
+        autoAlpha: 0
+    },
+
+    {
+        y: 0,
+        autoAlpha: 1,
+
+        ease: "none",
+
+        scrollTrigger: {
+
+            trigger: section,
+            start: "top bottom",
+            end: "top top",
+            scrub: true
+
+        }
+
+    }
+
+);
+
+
+// SCROLL PROGRESS
+
+const castingTrigger = ScrollTrigger.create({
+
+    trigger: section,
+
+    start: "top top",
+    end: "bottom bottom",
+
+    invalidateOnRefresh: true,
+
+    onRefresh: self => {
+
+        lastProgress = self.progress;
+
+    }
+
+});
+
+// HYBRID ANIMATION
+
+function updateCasting(time, deltaTime) {
+
+    if (!frames.length) return;
+
+    const progress = castingTrigger.progress;
+
+    const delta = progress - lastProgress;
+
+    const now = performance.now();
+
+    const seconds = Math.min(
+        deltaTime / 1000,
+        0.05
+    );
+
+    const active =
+
+        castingTrigger.isActive ||
+
+        Math.abs(
+            castingTrigger.scroll() -
+            castingTrigger.start
+        ) < 2;
+
+   
+// Keep text centred until the trapdoor opens
+
+const textProgress = clamp(
+    (progress - FALL_END) / (1 - FALL_END)
+);
+
+const textOffset =
+    textProgress * height * 0.85;
+
+
+    copy.style.transform =
+
+        `translate(-50%, -50%)
+         translateY(${-textOffset}px)`;
+
+    // Reset when scrolling above the section
+
+    if (!active && progress === 0) {
+
+        if (lastProgress > 0) {
+
+            state.progress = 0;
+            render();
+
+        }
+
+        lastProgress = progress;
 
         return;
 
     }
 
-    // PIN SECTION AND CONTROL THE EXIT
+    // Detect scroll direction
 
-    const castingTrigger = ScrollTrigger.create({
+    if (Math.abs(delta) > 0.00001) {
 
-        trigger: section,
+        lastMovement = now;
 
-        start: "top top",
+        lastDirection = delta > 0 ? 1 : -1;
 
-        end: "+=1200",
+    }
 
-        pin: true,
+    // TRAPDOOR PHASE
 
-        anticipatePin: 1,
+    if (progress >= FALL_END) {
 
-        onEnter: self => {
+        state.progress = 1;
 
-            startFalling(self);
+        const exitProgress = clamp(
 
-        },
+            (progress - FALL_END) /
+            (1 - FALL_END)
 
-        onUpdate: self => {
+        );
 
-            if (ready) {
+        renderExit(exitProgress);
 
-                renderExit(self.progress);
+        lastProgress = progress;
 
-            }
+        return;
 
-        },
+    }
 
-        onLeave: () => {
+    // RETURNING FROM THE TRAPDOOR
 
-            if (ready) {
+    if (lastProgress >= FALL_END) {
 
-                renderExit(1);
+        state.progress = 1;
 
-            }
+    }
 
-        },
+    // SCROLL CONTROL
 
-        onEnterBack: self => {
+    const previousFall = Math.min(
+        lastProgress,
+        FALL_END
+    );
 
-            if (ready) {
+    const currentFall = Math.min(
+        progress,
+        FALL_END
+    );
 
-                renderExit(self.progress);
+    const scrollDelta =
+        currentFall - previousFall;
 
-            }
+    state.progress +=
 
-        },
+        (scrollDelta / FALL_END) *
+        SCROLL_SPEED;
 
-        onLeaveBack: () => {
+    // Pause automatic playback while reversing
 
-            if (animation) animation.kill();
+    const reversing =
 
-            playing = false;
-            ready = false;
+        lastDirection === -1 &&
 
-            state.progress = 0;
+        now - lastMovement < REVERSE_PAUSE;
 
-            unlockScroll();
+    // AUTOMATIC FALL
+
+    if (active && !reversing && duration > 0) {
+
+        state.progress +=
+
+            (seconds * AUTO_SPEED) / duration;
+
+    }
+
+    // Keep progress within animation limits
+
+    state.progress = clamp(state.progress);
+
+    render();
+
+    lastProgress = progress;
+
+}
+
+// Run together with GSAP and Lenis
+
+gsap.ticker.add(updateCasting);
+
+// RESPONSIVE
+
+let resizeTimer;
+
+window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+
+        simulate();
+
+        ScrollTrigger.refresh();
+
+        if (castingTrigger.progress >= FALL_END) {
+
+            renderExit(
+
+                clamp(
+
+                    (castingTrigger.progress - FALL_END) /
+                    (1 - FALL_END)
+
+                )
+
+            );
+
+        } else {
+
             render();
 
         }
 
-    });
+    }, 200);
 
-    // RESPONSIVE
-
-    let resizeTimer;
-
-    window.addEventListener("resize", () => {
-
-        clearTimeout(resizeTimer);
-
-        resizeTimer = setTimeout(() => {
-
-            simulate();
-
-            if (ready) {
-
-                renderExit(castingTrigger.progress);
-
-            } else {
-
-                render();
-
-            }
-
-            ScrollTrigger.refresh();
-
-        }, 200);
-
-    });
+});
 
 })();
