@@ -968,45 +968,35 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
 /* =========================================================
    SIMUERO — FINAL PIECE
-   The ring just sits in the centre and the visitor can spin it
-   (model-viewer camera-controls). Here we only handle the
-   loading screen and the "drag to spin" hint.
-   ========================================================= */
+   Text first → ring entrance → interaction → final position
+========================================================= */
 
 (() => {
-  const model = document.querySelector("#final-ring");
-  const loader = document.querySelector("#ring-loader");
-  const hint = document.querySelector("[data-piece-hint]");
+  const section = document.querySelector("#piece");
+  const stage = section?.querySelector("[data-piece-stage]");
+  const modelWrap = section?.querySelector("[data-piece-model]");
+  const model = section?.querySelector("#final-ring");
+  const copy = section?.querySelector("[data-piece-copy]");
+  const loader = section?.querySelector("#ring-loader");
+  const hint = section?.querySelector("[data-piece-hint]");
 
-  if (!model) {
-    console.warn("Simuero: final ring not found.");
+  if (!section || !stage || !modelWrap || !model || !copy) {
+    console.warn("Simuero: final piece elements not found.");
     return;
   }
 
-  /* ---------- SETTINGS ----------
-     The metal in the original file is very dark (base colour ~11% grey,
-     fully metallic), so it reflects almost no light and looks black.
-     This lightens it to a silver tone. 0.1 = original, 0.6 = silver, 0.9 = bright.
-     Set it to null to keep the file exactly as it is. */
-  const METAL_BRIGHTNESS = 0.6;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------------------------------------------------------
+     1. MODEL LOADING
+  --------------------------------------------------------- */
 
   const loaderText = loader?.querySelector("p");
-  const hideLoader = () => loader?.classList.add("is-hidden");
 
-  const tintMetal = () => {
-    if (METAL_BRIGHTNESS === null) return;
-
-    const metal = model.model?.materials.find((m) => m.name === "Mat");
-
-    metal?.pbrMetallicRoughness.setBaseColorFactor([
-      METAL_BRIGHTNESS,
-      METAL_BRIGHTNESS,
-      METAL_BRIGHTNESS * 1.02,
-      1,
-    ]);
+  const hideLoader = () => {
+    loader?.classList.add("is-hidden");
   };
 
-  // Loading screen with percentage
   model.addEventListener("progress", (event) => {
     const percent = Math.round((event.detail?.totalProgress ?? 0) * 100);
 
@@ -1016,31 +1006,165 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
   });
 
   model.addEventListener("load", () => {
-    tintMetal();
     hideLoader();
+
+    // Remove this line if you prefer the original material colour.
+    const metal = model.model?.materials.find(
+      (material) => material.name === "Mat",
+    );
+
+    metal?.pbrMetallicRoughness.setBaseColorFactor([0.6, 0.6, 0.62, 1]);
   });
 
   model.addEventListener("error", (event) => {
     console.error("Simuero GLB loading error:", event);
 
-    if (loaderText) loaderText.textContent = "THE RING COULD NOT BE LOADED";
+    if (loaderText) {
+      loaderText.textContent = "THE RING COULD NOT BE LOADED";
+    }
   });
 
-  // It may have loaded before this script ran
   if (model.loaded) {
-    tintMetal();
     hideLoader();
   }
 
-  // The hint disappears as soon as the visitor touches the ring
   model.addEventListener("camera-change", (event) => {
     if (event.detail?.source === "user-interaction") {
       hint?.classList.add("is-hidden");
     }
   });
 
-  // Reduced motion: the ring doesn't spin by itself
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    model.removeAttribute("auto-rotate");
-  }
+  /* ---------------------------------------------------------
+     2. INITIAL STATE
+  --------------------------------------------------------- */
+
+  gsap.set(copy, {
+    autoAlpha: 0,
+    y: 25,
+  });
+
+  gsap.set(modelWrap, {
+    x: () => -window.innerWidth * 0.95,
+    y: 50,
+    scale: 0.8,
+    rotationY: -35,
+    rotationZ: -18,
+    transformPerspective: 1200,
+    transformOrigin: "center center",
+  });
+
+  /* ---------------------------------------------------------
+     3. SCROLL TIMELINE
+  --------------------------------------------------------- */
+
+  const mm = gsap.matchMedia();
+
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=450%",
+        pin: stage,
+        pinSpacing: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // PHASE 1 — TEXT APPEARS FIRST
+
+    timeline.to(
+      copy,
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: "power2.out",
+      },
+      0,
+    );
+
+    // A small pause before the ring enters.
+
+    timeline.to(
+      {},
+      {
+        duration: 0.35,
+      },
+    );
+
+    // PHASE 2 — RING ENTERS FROM THE LEFT
+
+    timeline.to(modelWrap, {
+      x: 0,
+      y: 0,
+      scale: 1.18,
+      rotationY: 3,
+      rotationZ: 0,
+      duration: 1.25,
+      ease: "power3.out",
+    });
+
+    // PHASE 3 — CENTRAL INTERACTION
+    // The model stays large while the visitor explores it.
+
+    timeline.to(
+      {},
+      {
+        duration: 1.5,
+      },
+    );
+
+    // PHASE 4 — RING MOVES TO THE TOP-RIGHT CORNER
+
+    timeline.to(modelWrap, {
+      x: () => window.innerWidth * 0.34,
+      y: () => -window.innerHeight * 0.31,
+      scale: 0.34,
+      rotationY: -12,
+      rotationZ: 2,
+      duration: 1.25,
+      ease: "power2.inOut",
+    });
+    const description = section.querySelector(".piece-description");
+
+    gsap.set(description, {
+      y: 45,
+      autoAlpha: 0,
+    });
+
+    timeline.to(description, {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.8,
+      ease: "power2.out",
+    });
+
+    return () => {
+      timeline.scrollTrigger?.kill();
+      timeline.kill();
+    };
+  });
+
+  /* ---------------------------------------------------------
+     4. REDUCED MOTION
+  --------------------------------------------------------- */
+
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    gsap.set(copy, {
+      autoAlpha: 1,
+      y: 0,
+    });
+
+    gsap.set(modelWrap, {
+      clearProps: "transform",
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotationY: 0,
+      rotationZ: 0,
+    });
+  });
 })();
