@@ -846,3 +846,93 @@
     min-height: 100svh;
   }
 }
+
+/* ==============================
+   05. THE TRANSFORMATION
+   ============================== */
+
+   .casting-section {
+    position: relative;
+    width: 100%;
+    background: #ffffff;
+}
+
+.casting-stage {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+/* Particles behind the text */
+
+.casting-particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.metal-particle {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 30px;
+    height: 30px;
+
+    object-fit: contain;
+    opacity: 0;
+
+    user-select: none;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* Centred text */
+
+.casting-copy {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    width: 85%;
+    max-width: 420px;
+
+    text-align: center;
+    color: #313131;
+
+    z-index: 2;
+    pointer-events: none;
+}
+
+.casting-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    margin-bottom: 16px;
+}
+
+.casting-copy p {
+    line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+
+    .casting-copy {
+        max-width: 320px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .metal-particle {
+        will-change: auto;
+    }
+
+}
