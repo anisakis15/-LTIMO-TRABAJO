@@ -965,3 +965,46 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     },
   });
 })();
+
+
+/* =========================================================
+   CATALOG — HORIZONTAL SCROLL
+   The section stays pinned and scrolling down moves the
+   row of product cards sideways (pin + scrub, like in class).
+   With reduced motion the row just scrolls sideways (CSS).
+   ========================================================= */
+
+(() => {
+  const section = document.querySelector("#catalog");
+  const stage = section?.querySelector("[data-catalog-stage]");
+  const viewport = section?.querySelector("[data-catalog-viewport]");
+  const track = section?.querySelector("[data-catalog-track]");
+
+  if (!section || !stage || !viewport || !track) return;
+
+  if (prefersReducedMotion) return;
+
+  section.classList.add("is-scrubbed");
+
+  // How far the row has to move so the last card ends on screen
+  function distance() {
+    return Math.max(track.scrollWidth - viewport.clientWidth, 0);
+  }
+
+  gsap.to(track, {
+    x: () => -distance(),
+    ease: "none",
+    scrollTrigger: {
+      trigger: stage,
+      start: "top top",
+      end: () => "+=" + Math.max(distance(), 1),
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  // Photos can change the size of the page when they load
+  window.addEventListener("load", () => ScrollTrigger.refresh());
+})();
