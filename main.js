@@ -1152,7 +1152,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         end: "+=450%",
         pin: stage,
         pinSpacing: true,
-        scrub: 1,
+        scrub: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
       },
@@ -1272,123 +1272,176 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
        the collection scrolls. Scrolling down turns it clockwise.
     ------------------------------------------------------- */
 
+
     const pieceTrigger = timeline.scrollTrigger;
+
     let docked = false;
-    let dockScroll = 0;
-
-    function dock() {
-      if (docked) return;
-
-      // The corner position is calculated, not read from the screen,
-      // because after a fast scroll or a nav jump the ring animation
-      // (scrub) may not have arrived at the corner yet.
-      // The corner scale (0.34, or 0.24 on mobile)
-      const cornerScale = isMobile ? 0.13 : 0.34;
-      const cornerWidth = modelWrap.offsetWidth * cornerScale;
-      const cornerHeight = modelWrap.offsetHeight * cornerScale;
-
-      // Where the ring sits inside the stage before it moves
-      // (centred, but on mobile it starts lower, at 66%)
-      const centreX = stage.clientWidth / 2;
-      // On desktop the ring starts at 55% of the stage
-      const centreY = stage.clientHeight * (isMobile ? 0.66 : 0.55);
-
-      const cornerX =
-        centreX +
-        window.innerWidth * (isMobile ? 0.27 : 0.34) -
-        cornerWidth / 2;
-      const cornerY =
-        centreY -
-        window.innerHeight * (isMobile ? 0.56 : 0.36) -
-        cornerHeight / 2;
-
-      document.body.appendChild(modelWrap);
-      modelWrap.classList.add("is-docked");
-
-      modelWrap.style.left = `${cornerX}px`;
-      modelWrap.style.top = `${cornerY}px`;
-      modelWrap.style.width = `${cornerWidth}px`;
-      modelWrap.style.height = `${cornerHeight}px`;
-
-      dockScroll = pieceTrigger.end;
-      docked = true;
-    }
-
-    function undock() {
-      if (!docked) return;
-
-      stage.appendChild(modelWrap);
-      modelWrap.classList.remove("is-docked");
-      modelWrap.style.left = "";
-      modelWrap.style.top = "";
-      modelWrap.style.width = "";
-      modelWrap.style.height = "";
-
-      docked = false;
-
-      // Give the transform back to the scroll timeline
-      timeline.progress(timeline.progress());
-    }
-
-    function updateCorner() {
-      const scroll = window.scrollY;
-      const cornerTime = timeline.labels.corner;
-      const inCorner = timeline.time() >= cornerTime - 0.001;
-
-      if (scroll >= pieceTrigger.end) {
-        dock();
-      } else {
-        undock();
-      }
-
-      if (!inCorner && !docked) {
-        // Back before the corner: front view again
-        if (turned) {
-          model.style.transform = "";
-          if (model.getCameraOrbit) {
-            model.cameraOrbit = `0deg ${frontPhi} auto`;
-            model.jumpCameraToGoal?.();
-          }
-          turned = false;
+    let lastTheta = null;
+    
+    // Move the model without resetting it when supported
+    
+    function moveRing(parent, before = null) {
+    
+        if (typeof parent.moveBefore === "function") {
+    
+            parent.moveBefore(modelWrap, before);
+    
+        } else {
+    
+            parent.insertBefore(modelWrap, before);
+    
         }
-        return;
-      }
-
-      turned = true;
-
-      // Never spin the <model-viewer> box itself (that would tip the
-      // ring and its shadow over like a sticker)
-      model.style.transform = "";
-
-      // Where the corner starts, measured on the timeline
-      const cornerScroll =
-        pieceTrigger.start +
-        (cornerTime / timeline.duration()) *
-          (pieceTrigger.end - pieceTrigger.start);
-
-      // Turn the 3D ring itself to the right as we scroll down.
-      // Moving the camera to the left (negative theta) makes the
-      // front of the ring turn to the right. The height (phi) stays
-      // the same, so the ring always stays upright, seen from the front.
-      const degrees = Math.max(0, scroll - cornerScroll) * 0.15;
-      const theta = Math.round((-degrees % 360) * 10) / 10;
-
-      if (model.getCameraOrbit) {
-        model.cameraOrbit = `${theta}deg ${frontPhi} auto`;
-        // Jump straight to that angle so it follows the scroll exactly
-        model.jumpCameraToGoal?.();
-      }
+    
     }
-
-    timeline.eventCallback("onUpdate", updateCorner);
-    window.addEventListener("scroll", updateCorner, { passive: true });
-
+    
+    // Keep the ring in the corner
+    
+    function dock() {
+    
+        if (docked) return;
+    
+        const scale = isMobile ? 0.13 : 0.34;
+    
+        const w = modelWrap.offsetWidth;
+        const h = modelWrap.offsetHeight;
+    
+        const x =
+    
+            stage.clientWidth / 2 +
+    
+            window.innerWidth * (isMobile ? 0.27 : 0.34);
+    
+        const y =
+    
+            stage.clientHeight * (isMobile ? 0.66 : 0.55) -
+    
+            window.innerHeight * (isMobile ? 0.56 : 0.36);
+    
+        modelWrap.style.left = `${x - w / 2}px`;
+    
+        modelWrap.style.top = `${y - h / 2}px`;
+    
+        modelWrap.style.width = `${w}px`;
+    
+        modelWrap.style.height = `${h}px`;
+    
+        modelWrap.style.setProperty("--dock-scale", scale);
+    
+        modelWrap.classList.add("is-docked");
+    
+        moveRing(document.body);
+    
+        docked = true;
+    
+    }
+    
+    // Return the ring to its original section
+    
+    function undock() {
+    
+        if (!docked) return;
+    
+        moveRing(stage, hint || null);
+    
+        modelWrap.classList.remove("is-docked");
+    
+        [
+            "left",
+            "top",
+            "width",
+            "height",
+            "--dock-scale"
+        ].forEach(prop => {
+    
+            modelWrap.style.removeProperty(prop);
+    
+        });
+    
+        docked = false;
+    
+    }
+    
+    // Scroll-controlled rotation
+    
+    function updateCorner() {
+    
+        const scroll = pieceTrigger.scroll();
+    
+        const cornerTime = timeline.labels.corner;
+    
+        const inCorner =
+            timeline.time() >= cornerTime - 0.001;
+    
+        if (scroll >= pieceTrigger.end) {
+    
+            dock();
+    
+        } else {
+    
+            undock();
+    
+        }
+    
+        if (!inCorner && !docked) {
+    
+            if (turned) {
+    
+                model.cameraOrbit = `0deg ${frontPhi} auto`;
+    
+                turned = false;
+    
+                lastTheta = null;
+    
+            }
+    
+            return;
+    
+        }
+    
+        turned = true;
+    
+        const cornerScroll =
+    
+            pieceTrigger.start +
+    
+            (cornerTime / timeline.duration()) *
+    
+            (pieceTrigger.end - pieceTrigger.start);
+    
+        const theta =
+    
+            Math.round(
+    
+                -Math.max(0, scroll - cornerScroll) * 1.5
+    
+            ) / 10;
+    
+        if (theta !== lastTheta && model.getCameraOrbit) {
+    
+            model.cameraOrbit = `${theta}deg ${frontPhi} auto`;
+    
+            lastTheta = theta;
+    
+        }
+    
+    }
+    
+    // One animation loop, synchronised with Lenis
+    
+    gsap.ticker.add(updateCorner);
+    
     return () => {
-      window.removeEventListener("scroll", updateCorner);
-      undock();
-      model.style.transform = "";
-      timeline.scrollTrigger?.kill();
-      timeline.kill();
+    
+        gsap.ticker.remove(updateCorner);
+    
+        undock();
+    
+        model.style.transform = "";
+    
+        timeline.scrollTrigger?.kill();
+    
+        timeline.kill();
+    
     };
   });
 
