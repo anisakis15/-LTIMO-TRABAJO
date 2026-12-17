@@ -450,6 +450,60 @@
           </p>
         </div>
       </section>
+
+      <!-- ===================== FINAL PIECE ===================== -->
+
+      <section id="piece" class="piece-section" aria-labelledby="piece-title">
+        <div class="piece-stage">
+          <!-- 3D RING (interactive: drag to spin) -->
+          <div class="piece-model-wrap" data-piece-model>
+            <!-- LOADING SCREEN -->
+            <div class="ring-loader" id="ring-loader">
+              <div class="loader-ring"></div>
+              <p>CRAFTING THE FINAL PIECE</p>
+            </div>
+
+            <!-- GLB model: 20 MB originally, 0.6 MB after Draco compression
+                 disable-zoom  -> the mouse wheel keeps scrolling the page -->
+            <model-viewer
+              id="final-ring"
+              src="assets/models/simuero-ring.glb"
+              alt="Simuero handcrafted ring. Drag to spin it."
+              camera-controls
+              disable-zoom
+              disable-pan
+              auto-rotate
+              auto-rotate-delay="3000"
+              rotation-per-second="18deg"
+              camera-orbit="0deg 68deg auto"
+              interaction-prompt="none"
+              loading="eager"
+              reveal="auto"
+              shadow-intensity="1"
+              shadow-softness="1"
+              exposure="1.05"
+              tone-mapping="neutral"
+              environment-image="neutral"
+            ></model-viewer>
+          </div>
+
+          <p class="piece-hint" data-piece-hint>Drag to spin the ring</p>
+
+          <!-- FINAL TEXT (same fade-up reveal as the other sections) -->
+          <div class="piece-copy">
+            <p class="piece-eyebrow" data-reveal>07 — THE FINAL PIECE</p>
+
+            <h2 id="piece-title" data-reveal data-reveal-delay="0.12">
+              A story shaped by hand.
+            </h2>
+
+            <p class="piece-description" data-reveal data-reveal-delay="0.24">
+              From the first touch of wax to the final detail, every element
+              comes together to create something unique.
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- ===================== LIBRARIES ===================== -->
@@ -461,5 +515,9 @@
     <script src="rings-data.js"></script>
     <script src="main.js"></script>
     <script type="module" src="wax-liquid.js"></script>
+    <script
+      type="module"
+      src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"
+    ></script>
   </body>
 </html>

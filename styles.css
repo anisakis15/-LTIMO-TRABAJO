@@ -846,3 +846,220 @@
     min-height: 100svh;
   }
 }
+
+/* =========================================================
+   FINAL PIECE — 3D RING
+   (this block used to be nested inside the reduced-motion
+   @media above, so it only applied to people who had
+   "reduce motion" turned on)
+   ========================================================= */
+
+@layer components {
+  .piece-section {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    color: #171717;
+  }
+
+  /* Same pattern as .setting-stage: one centred column under the menu */
+  .piece-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2.4svh, 26px);
+    padding: var(--header-height) 20px 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* ---------- 3D model ---------- */
+
+  .piece-model-wrap {
+    position: relative;
+    flex: none;
+    width: min(92vw, 560px);
+    height: clamp(240px, 40svh, 460px);
+  }
+
+  #final-ring {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    --poster-color: transparent;
+    --progress-mask: transparent;
+
+    /* vertical swipes scroll the page, horizontal drags spin the ring */
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  #final-ring:active {
+    cursor: grabbing;
+  }
+
+  #final-ring:focus-visible {
+    outline: 2px solid #292f87;
+    outline-offset: -2px;
+  }
+
+  /* we use our own loading screen */
+  #final-ring::part(default-progress-bar) {
+    display: none;
+  }
+
+  /* ---------- Loading screen ---------- */
+
+  .ring-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    background: #fff;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.6s ease,
+      visibility 0.6s ease;
+    pointer-events: none;
+  }
+
+  .ring-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ring-loader p {
+    margin: 0;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: #777;
+  }
+
+  .loader-ring {
+    width: 62px;
+    height: 62px;
+    border: 10px solid transparent;
+    border-radius: 50%;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(
+          135deg,
+          #555 0%,
+          #f5f5f5 20%,
+          #888 40%,
+          #fff 55%,
+          #777 75%,
+          #eee 90%,
+          #555 100%
+        )
+        border-box;
+    box-shadow:
+      inset 0 2px 5px rgb(0 0 0 / 10%),
+      0 3px 8px rgb(0 0 0 / 7%);
+    animation: ring-loading-spin 1.8s linear infinite;
+  }
+
+  @keyframes ring-loading-spin {
+    from {
+      transform: rotateX(65deg) rotateZ(0deg);
+    }
+    to {
+      transform: rotateX(65deg) rotateZ(360deg);
+    }
+  }
+
+  /* ---------- Copy (same typography as Stone and Setting) ---------- */
+
+  .piece-copy {
+    width: min(78vw, 390px);
+    margin-top: clamp(8px, 2svh, 22px);
+    text-align: center;
+  }
+
+  .piece-eyebrow {
+    margin: 0 0 14px;
+    color: #292f87;
+    font-family: Georgia, serif;
+    font-size: 9px;
+    letter-spacing: 0.19em;
+  }
+
+  .piece-copy h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-size: clamp(27px, 7vw, 38px);
+    font-weight: 500;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .piece-description {
+    margin: 0;
+    font-size: clamp(14px, 3.8vw, 18px);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+  }
+
+  /* same look as the material label in Setting */
+  .piece-hint {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #777;
+    text-align: center;
+    transition: opacity 0.5s ease;
+  }
+
+  .piece-hint.is-hidden {
+    opacity: 0;
+  }
+
+  /* ---------- Tablet / desktop ---------- */
+
+  @media (min-width: 768px) {
+    .piece-model-wrap {
+      width: min(60vw, 640px);
+      height: clamp(260px, 44svh, 520px);
+    }
+
+    .piece-copy {
+      width: min(470px, 100%);
+    }
+
+    .piece-eyebrow {
+      margin-bottom: 18px;
+      font-size: 11px;
+    }
+
+    .piece-copy h2 {
+      font-size: clamp(32px, 3.4vw, 48px);
+    }
+
+    .piece-description {
+      font-size: clamp(15px, 1.35vw, 19px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring {
+    animation: none;
+  }
+
+  .ring-loader,
+  .piece-hint {
+    transition: none;
+  }
+}
