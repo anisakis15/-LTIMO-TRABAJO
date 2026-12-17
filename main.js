@@ -422,7 +422,7 @@ gsap.utils.toArray("[data-reveal]").forEach((element) => {
 function scrollToSection(id) {
   const target = document.querySelector(id);
 
-  // Casting, Finish and The piece don't exist yet, so we do nothing
+  // Casting and Finish don't exist yet, so we do nothing
   if (!target) return;
 
   if (!lenis) {
@@ -746,6 +746,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         scrub: 1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        // Scrolling back up past the top of the section
+        onLeaveBack: (self) => floatUp(self),
       },
     });
 
@@ -774,6 +776,89 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         );
     });
   }
+
+  // When we scroll back up above the section, the gems float up
+  // and fade out. They fall again when we come back down.
+  let floatTween = null;
+  let floatedUp = false;
+
+  function floatUp(self) {
+    if (!started || floatedUp) return;
+
+    // When the pin starts, ScrollTrigger can say "leave back" for a
+    // moment. We wait a bit and only float up if we really left
+    // the section scrolling up.
+    setTimeout(() => {
+      if (self.isActive || self.direction !== -1) return;
+
+      floatGemsUp();
+    }, 150);
+  }
+
+  function floatGemsUp() {
+    if (!started || floatedUp) return;
+
+    floatedUp = true;
+
+    floatTween = gsap.timeline();
+
+    gems.forEach((gem, index) => {
+      floatTween.to(
+        gem,
+        {
+          "--fall-y": () => -(field.clientHeight + 260) + "px",
+          "--fall-r": index % 2 ? "14deg" : "-16deg",
+          opacity: 0,
+          duration: 1.4,
+          ease: "power1.inOut",
+        },
+        index * 0.12,
+      );
+    });
+  }
+
+  function dropAgain() {
+    if (!floatedUp) return;
+
+    floatedUp = false;
+
+    if (floatTween) floatTween.kill();
+
+    // Put the gems back above the top, ready to fall again
+    gems.forEach((gem) => {
+      gem.style.setProperty("--fall-y", "0px");
+      gem.style.setProperty("--fall-r", "0deg");
+      gem.style.opacity = "0";
+      gem.style.transform = "";
+    });
+
+    if (rafId) cancelAnimationFrame(rafId);
+
+    started = false;
+    active = false;
+    lastTime = 0;
+    startAnimation();
+  }
+
+  // When we scroll down again and the section is on screen,
+  // the gems fall again like the first time
+  let lastScroll = window.scrollY;
+
+  window.addEventListener("scroll", () => {
+    // More than a few pixels, so a small bounce at the end
+    // of the smooth scroll doesn't count as scrolling down
+    const goingDown = window.scrollY > lastScroll + 6;
+
+    lastScroll = window.scrollY;
+
+    if (!floatedUp || !goingDown) return;
+
+    const rect = section.getBoundingClientRect();
+
+    if (rect.top < window.innerHeight * 0.85 && rect.bottom > 0) {
+      dropAgain();
+    }
+  });
 
   window.addEventListener("resize", () => {
     if (!started) return;
@@ -812,7 +897,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     : [];
   const materialLabel = section?.querySelector("[data-material-name]");
   const copyItems = section
-    ? Array.from(section.querySelectorAll(".setting-copy > p"))
+    ? Array.from(section.querySelectorAll(".setting-copy > p, .setting-title"))
     : [];
 
   if (!section || !stage || !lines.length) return;
@@ -964,4 +1049,492 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
       anticipatePin: 1,
     },
   });
+})(); // <- closes the SETTING block (the final piece used to live inside it)
+
+/* =========================================================
+   SIMUERO — FINAL PIECE
+   Text first → ring entrance → interaction → final position
+========================================================= */
+
+(() => {
+  const section = document.querySelector("#piece");
+  const stage = section?.querySelector("[data-piece-stage]");
+  const modelWrap = section?.querySelector("[data-piece-model]");
+  const model = section?.querySelector("#final-ring");
+  const copy = section?.querySelector("[data-piece-copy]");
+  const loader = section?.querySelector("#ring-loader");
+  const hint = section?.querySelector("[data-piece-hint]");
+
+  if (!section || !stage || !modelWrap || !model || !copy) {
+    console.warn("Simuero: final piece elements not found.");
+    return;
+  }
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------------------------------------------------------
+     1. MODEL LOADING
+  --------------------------------------------------------- */
+
+  const loaderText = loader?.querySelector("p");
+
+  const hideLoader = () => {
+    loader?.classList.add("is-hidden");
+  };
+
+  model.addEventListener("progress", (event) => {
+    const percent = Math.round((event.detail?.totalProgress ?? 0) * 100);
+
+    if (loaderText && percent < 100) {
+      loaderText.textContent = `CRAFTING THE FINAL PIECE · ${percent}%`;
+    }
+  });
+
+  model.addEventListener("load", () => {
+    hideLoader();
+
+    // Remove this line if you prefer the original material colour.
+    const metal = model.model?.materials.find(
+      (material) => material.name === "Mat",
+    );
+
+    metal?.pbrMetallicRoughness.setBaseColorFactor([0.6, 0.6, 0.62, 1]);
+  });
+
+  model.addEventListener("error", (event) => {
+    console.error("Simuero GLB loading error:", event);
+
+    if (loaderText) {
+      loaderText.textContent = "THE RING COULD NOT BE LOADED";
+    }
+  });
+
+  if (model.loaded) {
+    hideLoader();
+  }
+
+  model.addEventListener("camera-change", (event) => {
+    if (event.detail?.source === "user-interaction") {
+      hint?.classList.add("is-hidden");
+    }
+  });
+
+  /* ---------------------------------------------------------
+     2. INITIAL STATE
+  --------------------------------------------------------- */
+
+  gsap.set(copy, {
+    autoAlpha: 0,
+    y: 25,
+  });
+
+  gsap.set(modelWrap, {
+    x: () => -window.innerWidth * 0.95,
+    y: 50,
+    scale: 0.8,
+    rotationY: -35,
+    rotationZ: -18,
+    transformPerspective: 1200,
+    transformOrigin: "center center",
+  });
+
+  /* ---------------------------------------------------------
+     3. SCROLL TIMELINE
+  --------------------------------------------------------- */
+
+  const mm = gsap.matchMedia();
+
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=450%",
+        pin: stage,
+        pinSpacing: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // PHASE 1 — TEXT APPEARS FIRST
+
+    timeline.to(
+      copy,
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: "power2.out",
+      },
+      0,
+    );
+
+    // A small pause before the ring enters.
+
+    timeline.to(
+      {},
+      {
+        duration: 0.35,
+      },
+    );
+
+    // PHASE 2 — RING ENTERS FROM THE LEFT
+
+    timeline.to(modelWrap, {
+      x: 0,
+      y: 0,
+      scale: 1.18,
+      rotationY: 3,
+      rotationZ: 0,
+      duration: 1.25,
+      ease: "power3.out",
+    });
+
+    // PHASE 3 — CENTRAL INTERACTION
+    // The model stays large while the visitor explores it.
+
+    timeline.to(
+      {},
+      {
+        duration: 1.5,
+      },
+    );
+
+    // PHASE 4 — RING MOVES TO THE TOP-RIGHT CORNER
+    // On mobile the ring starts lower (66%), so it travels further up
+    // and ends smaller so it fits in the corner.
+
+    const isMobile = window.innerWidth < 768;
+
+    // Straight-on front view: the ring stands upright on its shadow
+    const frontPhi = "90deg";
+    let turned = false;
+
+    timeline.to(modelWrap, {
+      x: () => window.innerWidth * (isMobile ? 0.27 : 0.34),
+      y: () => -window.innerHeight * (isMobile ? 0.56 : 0.36),
+      scale: isMobile ? 0.13 : 0.34,
+      // It arrives looking at the front (no side turn)
+      rotationY: 0,
+      rotationZ: 0,
+      duration: 1.25,
+      ease: "power2.inOut",
+    });
+
+    // On desktop the text moves down with the ring, so it sits
+    // lower once the ring is small in the corner
+    if (!isMobile) {
+      timeline.to(
+        copy,
+        {
+          top: "26%",
+          duration: 1.25,
+          ease: "power2.inOut",
+        },
+        "<",
+      );
+    }
+
+    // The ring is small in the corner now, so the drag hint
+    // fades out (and comes back when scrolling up)
+    timeline.to(
+      hint,
+      {
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: "power1.out",
+      },
+      "<",
+    );
+
+    // From here the ring is in the top-right corner
+    timeline.addLabel("corner");
+    const description = section.querySelector(".piece-description");
+
+    gsap.set(description, {
+      y: 45,
+      autoAlpha: 0,
+    });
+
+    timeline.to(description, {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.8,
+      ease: "power2.out",
+    });
+
+    /* -------------------------------------------------------
+       5. CORNER: THE RING STAYS THERE AND TURNS CLOCKWISE
+       When the pinned piece ends, the ring is moved to the
+       body and fixed in the corner, so it stays visible while
+       the collection scrolls. Scrolling down turns it clockwise.
+    ------------------------------------------------------- */
+
+    const pieceTrigger = timeline.scrollTrigger;
+    let docked = false;
+    let dockScroll = 0;
+
+    function dock() {
+      if (docked) return;
+
+      // The corner position is calculated, not read from the screen,
+      // because after a fast scroll or a nav jump the ring animation
+      // (scrub) may not have arrived at the corner yet.
+      // The corner scale (0.34, or 0.24 on mobile)
+      const cornerScale = isMobile ? 0.13 : 0.34;
+      const cornerWidth = modelWrap.offsetWidth * cornerScale;
+      const cornerHeight = modelWrap.offsetHeight * cornerScale;
+
+      // Where the ring sits inside the stage before it moves
+      // (centred, but on mobile it starts lower, at 66%)
+      const centreX = stage.clientWidth / 2;
+      // On desktop the ring starts at 55% of the stage
+      const centreY = stage.clientHeight * (isMobile ? 0.66 : 0.55);
+
+      const cornerX =
+        centreX +
+        window.innerWidth * (isMobile ? 0.27 : 0.34) -
+        cornerWidth / 2;
+      const cornerY =
+        centreY -
+        window.innerHeight * (isMobile ? 0.56 : 0.36) -
+        cornerHeight / 2;
+
+      document.body.appendChild(modelWrap);
+      modelWrap.classList.add("is-docked");
+
+      modelWrap.style.left = `${cornerX}px`;
+      modelWrap.style.top = `${cornerY}px`;
+      modelWrap.style.width = `${cornerWidth}px`;
+      modelWrap.style.height = `${cornerHeight}px`;
+
+      dockScroll = pieceTrigger.end;
+      docked = true;
+    }
+
+    function undock() {
+      if (!docked) return;
+
+      stage.appendChild(modelWrap);
+      modelWrap.classList.remove("is-docked");
+      modelWrap.style.left = "";
+      modelWrap.style.top = "";
+      modelWrap.style.width = "";
+      modelWrap.style.height = "";
+
+      docked = false;
+
+      // Give the transform back to the scroll timeline
+      timeline.progress(timeline.progress());
+    }
+
+    function updateCorner() {
+      const scroll = window.scrollY;
+      const cornerTime = timeline.labels.corner;
+      const inCorner = timeline.time() >= cornerTime - 0.001;
+
+      if (scroll >= pieceTrigger.end) {
+        dock();
+      } else {
+        undock();
+      }
+
+      if (!inCorner && !docked) {
+        // Back before the corner: front view again
+        if (turned) {
+          model.style.transform = "";
+          if (model.getCameraOrbit) {
+            model.cameraOrbit = `0deg ${frontPhi} auto`;
+            model.jumpCameraToGoal?.();
+          }
+          turned = false;
+        }
+        return;
+      }
+
+      turned = true;
+
+      // Never spin the <model-viewer> box itself (that would tip the
+      // ring and its shadow over like a sticker)
+      model.style.transform = "";
+
+      // Where the corner starts, measured on the timeline
+      const cornerScroll =
+        pieceTrigger.start +
+        (cornerTime / timeline.duration()) *
+          (pieceTrigger.end - pieceTrigger.start);
+
+      // Turn the 3D ring itself to the right as we scroll down.
+      // Moving the camera to the left (negative theta) makes the
+      // front of the ring turn to the right. The height (phi) stays
+      // the same, so the ring always stays upright, seen from the front.
+      const degrees = Math.max(0, scroll - cornerScroll) * 0.15;
+      const theta = Math.round((-degrees % 360) * 10) / 10;
+
+      if (model.getCameraOrbit) {
+        model.cameraOrbit = `${theta}deg ${frontPhi} auto`;
+        // Jump straight to that angle so it follows the scroll exactly
+        model.jumpCameraToGoal?.();
+      }
+    }
+
+    timeline.eventCallback("onUpdate", updateCorner);
+    window.addEventListener("scroll", updateCorner, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateCorner);
+      undock();
+      model.style.transform = "";
+      timeline.scrollTrigger?.kill();
+      timeline.kill();
+    };
+  });
+
+  /* ---------------------------------------------------------
+     4. REDUCED MOTION
+  --------------------------------------------------------- */
+
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    gsap.set(copy, {
+      autoAlpha: 1,
+      y: 0,
+    });
+
+    gsap.set(modelWrap, {
+      clearProps: "transform",
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotationY: 0,
+      rotationZ: 0,
+    });
+  });
+})();
+
+
+/* =========================================================
+   CATALOG — HORIZONTAL SCROLL
+   The section stays pinned and scrolling down moves the
+   row of product cards sideways (pin + scrub, like in class).
+   With reduced motion the row just scrolls sideways (CSS).
+   ========================================================= */
+
+(() => {
+  const section = document.querySelector("#catalog");
+  const stage = section?.querySelector("[data-catalog-stage]");
+  const viewport = section?.querySelector("[data-catalog-viewport]");
+  const track = section?.querySelector("[data-catalog-track]");
+
+  if (!section || !stage || !viewport || !track) return;
+
+  if (prefersReducedMotion) return;
+
+  section.classList.add("is-scrubbed");
+
+  /* ---------- CARDS APPEARING ONE AFTER ANOTHER ---------- */
+  /* Like the text that appears on scroll, but sideways: each card
+     starts hidden, a bit to the right, smaller and blurred, and
+     slides into its place. When the section is pinned the first
+     cards appear one by one, and then the row moves and each new
+     card appears when its place is already on screen. */
+
+  const cards = Array.from(track.querySelectorAll(".catalog-card"));
+
+  // How each card starts before it appears
+  const CARD_SHIFT = 70;
+  const CARD_BLUR = 8;
+  const CARD_SCALE = 0.94;
+
+  // Starts fast and ends slowly
+  const easeOut = gsap.parseEase("power2.out");
+
+  // The left side of each card inside the row
+  let cardLefts = [];
+  // How many cards fit on screen before the row moves
+  let firstCards = 1;
+
+  function measureCards() {
+    cardLefts = cards.map((card) => card.offsetLeft);
+    firstCards = Math.max(
+      cardLefts.filter((left) => left < viewport.clientWidth).length,
+      1,
+    );
+  }
+
+  // Scroll needed for each of the first cards to appear
+  function step() {
+    return window.innerHeight * 0.3;
+  }
+
+  function introLength() {
+    return firstCards * step();
+  }
+
+  // How far the row has to move so the last card ends on screen
+  function distance() {
+    return Math.max(track.scrollWidth - viewport.clientWidth, 0);
+  }
+
+  function showCard(card, amount) {
+    const visible = easeOut(clamp01(amount));
+
+    gsap.set(card, {
+      x: CARD_SHIFT * (1 - visible),
+      scale: CARD_SCALE + (1 - CARD_SCALE) * visible,
+      autoAlpha: visible,
+      filter: "blur(" + CARD_BLUR * (1 - visible) + "px)",
+    });
+  }
+
+  // GSAP moves this number with the scroll (pixels scrolled in the pin)
+  const row = { scrolled: 0 };
+
+  function moveRow() {
+    const moved = Math.max(row.scrolled - introLength(), 0);
+    const viewWidth = viewport.clientWidth;
+
+    gsap.set(track, { x: -moved });
+
+    cards.forEach((card, i) => {
+      if (i < firstCards) {
+        // Pum, one card and then the next one
+        showCard(card, (row.scrolled - i * step()) / step());
+        return;
+      }
+
+      // The other cards stay hidden until their place is on screen,
+      // then they slide in from the right
+      const left = cardLefts[i] - moved;
+      const width = card.offsetWidth;
+
+      showCard(card, (viewWidth - width * 0.2 - left) / (width * 0.7));
+    });
+  }
+
+  measureCards();
+  moveRow();
+
+  gsap.to(row, {
+    scrolled: () => introLength() + distance(),
+    ease: "none",
+    onUpdate: moveRow,
+    scrollTrigger: {
+      trigger: stage,
+      start: "top top",
+      end: () => "+=" + Math.max(introLength() + distance(), 1),
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onRefresh: () => {
+        measureCards();
+        moveRow();
+      },
+    },
+  });
+
+  // Photos can change the size of the page when they load
+  window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
