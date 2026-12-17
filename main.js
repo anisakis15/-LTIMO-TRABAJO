@@ -422,7 +422,7 @@ gsap.utils.toArray("[data-reveal]").forEach((element) => {
 function scrollToSection(id) {
   const target = document.querySelector(id);
 
-  // Casting, Finish and The piece don't exist yet, so we do nothing
+  // Casting and Finish don't exist yet, so we do nothing
   if (!target) return;
 
   if (!lenis) {
@@ -897,7 +897,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     : [];
   const materialLabel = section?.querySelector("[data-material-name]");
   const copyItems = section
-    ? Array.from(section.querySelectorAll(".setting-copy > p"))
+    ? Array.from(section.querySelectorAll(".setting-copy > p, .setting-title"))
     : [];
 
   if (!section || !stage || !lines.length) return;
@@ -1048,6 +1048,368 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
       scrub: 1,
       anticipatePin: 1,
     },
+  });
+})(); // <- closes the SETTING block (the final piece used to live inside it)
+
+/* =========================================================
+   SIMUERO — FINAL PIECE
+   Text first → ring entrance → interaction → final position
+========================================================= */
+
+(() => {
+  const section = document.querySelector("#piece");
+  const stage = section?.querySelector("[data-piece-stage]");
+  const modelWrap = section?.querySelector("[data-piece-model]");
+  const model = section?.querySelector("#final-ring");
+  const copy = section?.querySelector("[data-piece-copy]");
+  const loader = section?.querySelector("#ring-loader");
+  const hint = section?.querySelector("[data-piece-hint]");
+
+  if (!section || !stage || !modelWrap || !model || !copy) {
+    console.warn("Simuero: final piece elements not found.");
+    return;
+  }
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------------------------------------------------------
+     1. MODEL LOADING
+  --------------------------------------------------------- */
+
+  const loaderText = loader?.querySelector("p");
+
+  const hideLoader = () => {
+    loader?.classList.add("is-hidden");
+  };
+
+  model.addEventListener("progress", (event) => {
+    const percent = Math.round((event.detail?.totalProgress ?? 0) * 100);
+
+    if (loaderText && percent < 100) {
+      loaderText.textContent = `CRAFTING THE FINAL PIECE · ${percent}%`;
+    }
+  });
+
+  model.addEventListener("load", () => {
+    hideLoader();
+
+    // Remove this line if you prefer the original material colour.
+    const metal = model.model?.materials.find(
+      (material) => material.name === "Mat",
+    );
+
+    metal?.pbrMetallicRoughness.setBaseColorFactor([0.6, 0.6, 0.62, 1]);
+  });
+
+  model.addEventListener("error", (event) => {
+    console.error("Simuero GLB loading error:", event);
+
+    if (loaderText) {
+      loaderText.textContent = "THE RING COULD NOT BE LOADED";
+    }
+  });
+
+  if (model.loaded) {
+    hideLoader();
+  }
+
+  model.addEventListener("camera-change", (event) => {
+    if (event.detail?.source === "user-interaction") {
+      hint?.classList.add("is-hidden");
+    }
+  });
+
+  /* ---------------------------------------------------------
+     2. INITIAL STATE
+  --------------------------------------------------------- */
+
+  gsap.set(copy, {
+    autoAlpha: 0,
+    y: 25,
+  });
+
+  gsap.set(modelWrap, {
+    x: () => -window.innerWidth * 0.95,
+    y: 50,
+    scale: 0.8,
+    rotationY: -35,
+    rotationZ: -18,
+    transformPerspective: 1200,
+    transformOrigin: "center center",
+  });
+
+  /* ---------------------------------------------------------
+     3. SCROLL TIMELINE
+  --------------------------------------------------------- */
+
+  const mm = gsap.matchMedia();
+
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const timeline = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: "top top",
+        end: "+=450%",
+        pin: stage,
+        pinSpacing: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // PHASE 1 — TEXT APPEARS FIRST
+
+    timeline.to(
+      copy,
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: "power2.out",
+      },
+      0,
+    );
+
+    // A small pause before the ring enters.
+
+    timeline.to(
+      {},
+      {
+        duration: 0.35,
+      },
+    );
+
+    // PHASE 2 — RING ENTERS FROM THE LEFT
+
+    timeline.to(modelWrap, {
+      x: 0,
+      y: 0,
+      scale: 1.18,
+      rotationY: 3,
+      rotationZ: 0,
+      duration: 1.25,
+      ease: "power3.out",
+    });
+
+    // PHASE 3 — CENTRAL INTERACTION
+    // The model stays large while the visitor explores it.
+
+    timeline.to(
+      {},
+      {
+        duration: 1.5,
+      },
+    );
+
+    // PHASE 4 — RING MOVES TO THE TOP-RIGHT CORNER
+    // On mobile the ring starts lower (66%), so it travels further up
+    // and ends smaller so it fits in the corner.
+
+    const isMobile = window.innerWidth < 768;
+
+    // Straight-on front view: the ring stands upright on its shadow
+    const frontPhi = "90deg";
+    let turned = false;
+
+    timeline.to(modelWrap, {
+      x: () => window.innerWidth * (isMobile ? 0.27 : 0.34),
+      y: () => -window.innerHeight * (isMobile ? 0.56 : 0.36),
+      scale: isMobile ? 0.13 : 0.34,
+      // It arrives looking at the front (no side turn)
+      rotationY: 0,
+      rotationZ: 0,
+      duration: 1.25,
+      ease: "power2.inOut",
+    });
+
+    // On desktop the text moves down with the ring, so it sits
+    // lower once the ring is small in the corner
+    if (!isMobile) {
+      timeline.to(
+        copy,
+        {
+          top: "26%",
+          duration: 1.25,
+          ease: "power2.inOut",
+        },
+        "<",
+      );
+    }
+
+    // The ring is small in the corner now, so the drag hint
+    // fades out (and comes back when scrolling up)
+    timeline.to(
+      hint,
+      {
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: "power1.out",
+      },
+      "<",
+    );
+
+    // From here the ring is in the top-right corner
+    timeline.addLabel("corner");
+    const description = section.querySelector(".piece-description");
+
+    gsap.set(description, {
+      y: 45,
+      autoAlpha: 0,
+    });
+
+    timeline.to(description, {
+      y: 0,
+      autoAlpha: 1,
+      duration: 0.8,
+      ease: "power2.out",
+    });
+
+    /* -------------------------------------------------------
+       5. CORNER: THE RING STAYS THERE AND TURNS CLOCKWISE
+       When the pinned piece ends, the ring is moved to the
+       body and fixed in the corner, so it stays visible while
+       the collection scrolls. Scrolling down turns it clockwise.
+    ------------------------------------------------------- */
+
+    const pieceTrigger = timeline.scrollTrigger;
+    let docked = false;
+    let dockScroll = 0;
+
+    function dock() {
+      if (docked) return;
+
+      // The corner position is calculated, not read from the screen,
+      // because after a fast scroll or a nav jump the ring animation
+      // (scrub) may not have arrived at the corner yet.
+      // The corner scale (0.34, or 0.24 on mobile)
+      const cornerScale = isMobile ? 0.13 : 0.34;
+      const cornerWidth = modelWrap.offsetWidth * cornerScale;
+      const cornerHeight = modelWrap.offsetHeight * cornerScale;
+
+      // Where the ring sits inside the stage before it moves
+      // (centred, but on mobile it starts lower, at 66%)
+      const centreX = stage.clientWidth / 2;
+      // On desktop the ring starts at 55% of the stage
+      const centreY = stage.clientHeight * (isMobile ? 0.66 : 0.55);
+
+      const cornerX =
+        centreX +
+        window.innerWidth * (isMobile ? 0.27 : 0.34) -
+        cornerWidth / 2;
+      const cornerY =
+        centreY -
+        window.innerHeight * (isMobile ? 0.56 : 0.36) -
+        cornerHeight / 2;
+
+      document.body.appendChild(modelWrap);
+      modelWrap.classList.add("is-docked");
+
+      modelWrap.style.left = `${cornerX}px`;
+      modelWrap.style.top = `${cornerY}px`;
+      modelWrap.style.width = `${cornerWidth}px`;
+      modelWrap.style.height = `${cornerHeight}px`;
+
+      dockScroll = pieceTrigger.end;
+      docked = true;
+    }
+
+    function undock() {
+      if (!docked) return;
+
+      stage.appendChild(modelWrap);
+      modelWrap.classList.remove("is-docked");
+      modelWrap.style.left = "";
+      modelWrap.style.top = "";
+      modelWrap.style.width = "";
+      modelWrap.style.height = "";
+
+      docked = false;
+
+      // Give the transform back to the scroll timeline
+      timeline.progress(timeline.progress());
+    }
+
+    function updateCorner() {
+      const scroll = window.scrollY;
+      const cornerTime = timeline.labels.corner;
+      const inCorner = timeline.time() >= cornerTime - 0.001;
+
+      if (scroll >= pieceTrigger.end) {
+        dock();
+      } else {
+        undock();
+      }
+
+      if (!inCorner && !docked) {
+        // Back before the corner: front view again
+        if (turned) {
+          model.style.transform = "";
+          if (model.getCameraOrbit) {
+            model.cameraOrbit = `0deg ${frontPhi} auto`;
+            model.jumpCameraToGoal?.();
+          }
+          turned = false;
+        }
+        return;
+      }
+
+      turned = true;
+
+      // Never spin the <model-viewer> box itself (that would tip the
+      // ring and its shadow over like a sticker)
+      model.style.transform = "";
+
+      // Where the corner starts, measured on the timeline
+      const cornerScroll =
+        pieceTrigger.start +
+        (cornerTime / timeline.duration()) *
+          (pieceTrigger.end - pieceTrigger.start);
+
+      // Turn the 3D ring itself to the right as we scroll down.
+      // Moving the camera to the left (negative theta) makes the
+      // front of the ring turn to the right. The height (phi) stays
+      // the same, so the ring always stays upright, seen from the front.
+      const degrees = Math.max(0, scroll - cornerScroll) * 0.15;
+      const theta = Math.round((-degrees % 360) * 10) / 10;
+
+      if (model.getCameraOrbit) {
+        model.cameraOrbit = `${theta}deg ${frontPhi} auto`;
+        // Jump straight to that angle so it follows the scroll exactly
+        model.jumpCameraToGoal?.();
+      }
+    }
+
+    timeline.eventCallback("onUpdate", updateCorner);
+    window.addEventListener("scroll", updateCorner, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateCorner);
+      undock();
+      model.style.transform = "";
+      timeline.scrollTrigger?.kill();
+      timeline.kill();
+    };
+  });
+
+  /* ---------------------------------------------------------
+     4. REDUCED MOTION
+  --------------------------------------------------------- */
+
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    gsap.set(copy, {
+      autoAlpha: 1,
+      y: 0,
+    });
+
+    gsap.set(modelWrap, {
+      clearProps: "transform",
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotationY: 0,
+      rotationZ: 0,
+    });
   });
 })();
 
