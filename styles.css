@@ -26,7 +26,8 @@
 
   @media (min-width: 768px) {
     :root {
-      --header-height: 98px;
+      /* Slimmer menu on tablet and desktop */
+      --header-height: 70px;
     }
   }
 
@@ -744,9 +745,13 @@
   }
 
   /* With the GSAP horizontal scroll, the row is moved with "x" instead */
+  /* Extra room above and below so the blur of the cards is not cut.
+     The negative margins keep the layout the same */
   .catalog-section.is-scrubbed .catalog-viewport {
     overflow: hidden;
     scroll-snap-type: none;
+    padding: 24px 0;
+    margin: -24px 0;
   }
 
   .catalog-track {
@@ -871,7 +876,7 @@
     }
 
     .site-logo img {
-      width: clamp(105px, 10vw, 140px);
+      width: clamp(96px, 8.5vw, 118px);
     }
 
     .stone-copy {
@@ -969,7 +974,7 @@
     }
 
     .site-nav a {
-      font-size: 15px;
+      font-size: 13px;
     }
 
     .stone-copy {

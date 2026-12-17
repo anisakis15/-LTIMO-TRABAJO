@@ -746,6 +746,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         scrub: 1,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        // Scrolling back up past the top of the section
+        onLeaveBack: (self) => floatUp(self),
       },
     });
 
@@ -774,6 +776,89 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
         );
     });
   }
+
+  // When we scroll back up above the section, the gems float up
+  // and fade out. They fall again when we come back down.
+  let floatTween = null;
+  let floatedUp = false;
+
+  function floatUp(self) {
+    if (!started || floatedUp) return;
+
+    // When the pin starts, ScrollTrigger can say "leave back" for a
+    // moment. We wait a bit and only float up if we really left
+    // the section scrolling up.
+    setTimeout(() => {
+      if (self.isActive || self.direction !== -1) return;
+
+      floatGemsUp();
+    }, 150);
+  }
+
+  function floatGemsUp() {
+    if (!started || floatedUp) return;
+
+    floatedUp = true;
+
+    floatTween = gsap.timeline();
+
+    gems.forEach((gem, index) => {
+      floatTween.to(
+        gem,
+        {
+          "--fall-y": () => -(field.clientHeight + 260) + "px",
+          "--fall-r": index % 2 ? "14deg" : "-16deg",
+          opacity: 0,
+          duration: 1.4,
+          ease: "power1.inOut",
+        },
+        index * 0.12,
+      );
+    });
+  }
+
+  function dropAgain() {
+    if (!floatedUp) return;
+
+    floatedUp = false;
+
+    if (floatTween) floatTween.kill();
+
+    // Put the gems back above the top, ready to fall again
+    gems.forEach((gem) => {
+      gem.style.setProperty("--fall-y", "0px");
+      gem.style.setProperty("--fall-r", "0deg");
+      gem.style.opacity = "0";
+      gem.style.transform = "";
+    });
+
+    if (rafId) cancelAnimationFrame(rafId);
+
+    started = false;
+    active = false;
+    lastTime = 0;
+    startAnimation();
+  }
+
+  // When we scroll down again and the section is on screen,
+  // the gems fall again like the first time
+  let lastScroll = window.scrollY;
+
+  window.addEventListener("scroll", () => {
+    // More than a few pixels, so a small bounce at the end
+    // of the smooth scroll doesn't count as scrolling down
+    const goingDown = window.scrollY > lastScroll + 6;
+
+    lastScroll = window.scrollY;
+
+    if (!floatedUp || !goingDown) return;
+
+    const rect = section.getBoundingClientRect();
+
+    if (rect.top < window.innerHeight * 0.85 && rect.bottom > 0) {
+      dropAgain();
+    }
+  });
 
   window.addEventListener("resize", () => {
     if (!started) return;
@@ -986,22 +1071,105 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
   section.classList.add("is-scrubbed");
 
+  /* ---------- CARDS APPEARING ONE AFTER ANOTHER ---------- */
+  /* Like the text that appears on scroll, but sideways: each card
+     starts hidden, a bit to the right, smaller and blurred, and
+     slides into its place. When the section is pinned the first
+     cards appear one by one, and then the row moves and each new
+     card appears when its place is already on screen. */
+
+  const cards = Array.from(track.querySelectorAll(".catalog-card"));
+
+  // How each card starts before it appears
+  const CARD_SHIFT = 70;
+  const CARD_BLUR = 8;
+  const CARD_SCALE = 0.94;
+
+  // Starts fast and ends slowly
+  const easeOut = gsap.parseEase("power2.out");
+
+  // The left side of each card inside the row
+  let cardLefts = [];
+  // How many cards fit on screen before the row moves
+  let firstCards = 1;
+
+  function measureCards() {
+    cardLefts = cards.map((card) => card.offsetLeft);
+    firstCards = Math.max(
+      cardLefts.filter((left) => left < viewport.clientWidth).length,
+      1,
+    );
+  }
+
+  // Scroll needed for each of the first cards to appear
+  function step() {
+    return window.innerHeight * 0.3;
+  }
+
+  function introLength() {
+    return firstCards * step();
+  }
+
   // How far the row has to move so the last card ends on screen
   function distance() {
     return Math.max(track.scrollWidth - viewport.clientWidth, 0);
   }
 
-  gsap.to(track, {
-    x: () => -distance(),
+  function showCard(card, amount) {
+    const visible = easeOut(clamp01(amount));
+
+    gsap.set(card, {
+      x: CARD_SHIFT * (1 - visible),
+      scale: CARD_SCALE + (1 - CARD_SCALE) * visible,
+      autoAlpha: visible,
+      filter: "blur(" + CARD_BLUR * (1 - visible) + "px)",
+    });
+  }
+
+  // GSAP moves this number with the scroll (pixels scrolled in the pin)
+  const row = { scrolled: 0 };
+
+  function moveRow() {
+    const moved = Math.max(row.scrolled - introLength(), 0);
+    const viewWidth = viewport.clientWidth;
+
+    gsap.set(track, { x: -moved });
+
+    cards.forEach((card, i) => {
+      if (i < firstCards) {
+        // Pum, one card and then the next one
+        showCard(card, (row.scrolled - i * step()) / step());
+        return;
+      }
+
+      // The other cards stay hidden until their place is on screen,
+      // then they slide in from the right
+      const left = cardLefts[i] - moved;
+      const width = card.offsetWidth;
+
+      showCard(card, (viewWidth - width * 0.2 - left) / (width * 0.7));
+    });
+  }
+
+  measureCards();
+  moveRow();
+
+  gsap.to(row, {
+    scrolled: () => introLength() + distance(),
     ease: "none",
+    onUpdate: moveRow,
     scrollTrigger: {
       trigger: stage,
       start: "top top",
-      end: () => "+=" + Math.max(distance(), 1),
+      end: () => "+=" + Math.max(introLength() + distance(), 1),
       pin: true,
       scrub: 1,
       anticipatePin: 1,
       invalidateOnRefresh: true,
+      onRefresh: () => {
+        measureCards();
+        moveRow();
+      },
     },
   });
 
