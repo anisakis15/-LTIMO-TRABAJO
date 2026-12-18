@@ -69,7 +69,7 @@ if (container && canvas && particlesCanvas) {
       uniform vec2 uVelocity;
       uniform vec4 uCuts[8];
 
-      const vec3 BLUE = vec3(0.161, 0.184, 0.529);
+      const vec3 BLUE = vec3(0.051, 0.161, 0.773);
 
       float ringShape(vec2 p, float t) {
         float r = length(p);
@@ -288,7 +288,12 @@ if (container && canvas && particlesCanvas) {
         .set((dx / rect.height) * 8, (-dy / rect.height) * 8)
         .clampLength(0, 0.35);
 
-      if (touching && speed > 0.1 && now - lastSpawn > 55) {
+      if (
+        touching &&
+        speed > 0.1 &&
+        now - lastSpawn > 55 &&
+        !reducedMotion.matches
+      ) {
         const radialLength = Math.hypot(px, py) || 1;
 
         createFragment(
@@ -357,23 +362,14 @@ if (container && canvas && particlesCanvas) {
 
         ctx.globalAlpha = Math.min(1, particle.life * 1.7);
 
-        ctx.fillStyle = "#292F87";
+        ctx.fillStyle = "#0D29C5";
+
+        // small circles instead of square-ish fragments
 
         ctx.beginPath();
 
-        particle.vertices.forEach((vertex, index) => {
-          const vx = Math.cos(vertex.angle) * particle.size * vertex.radius;
+        ctx.arc(0, 0, particle.size * 0.5, 0, Math.PI * 2);
 
-          const vy = Math.sin(vertex.angle) * particle.size * vertex.radius;
-
-          if (index === 0) {
-            ctx.moveTo(vx, vy);
-          } else {
-            ctx.lineTo(vx, vy);
-          }
-        });
-
-        ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
