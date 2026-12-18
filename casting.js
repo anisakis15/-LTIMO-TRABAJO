@@ -1,676 +1,1028 @@
 
-// ==========================================
-// 05. THE TRANSFORMATION
-// Automatic silver particles + trapdoor
-// ==========================================
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
-(() => {
+// =====================================================
+// SIMUERO — 05. CASTING
+// Procedural liquid transformation controlled by scroll
+// =====================================================
 
-    const section = document.querySelector("#casting");
-    const field = document.querySelector("#casting-particles");
+const section = document.querySelector("#casting");
+const field = section?.querySelector("#casting-particles");
+const copy = section?.querySelector(".casting-copy");
 
-    if (!section || !field) return;
+// ANIMATION SETTINGS
 
-    gsap.registerPlugin(ScrollTrigger);
+const END = 0.65;
+const DISSOLVE_START = 0.70;
 
-    const COUNT = 25;
-    const GRAVITY = 1100;
-    const BOUNCE = 0.20;
-    const INTERVAL = 0.65;
-    const STEP = 1 / 120;
+let dissolve = 0;
+const clamp = (v) => Math.max(0, Math.min(1, v));
 
-    const particles = [];
-    const frames = [];
-
-    let width;
-    let height;
-    let floor;
-    let duration;
-    let ready = false;
-    let playing = false;
-    let animation = null;
-
-    const state = { progress: 0 };
-
-    // Existing Lenis instance from main.js
-
-    const smoothScroll =
-        typeof lenis !== "undefined" ? lenis : null;
-
-    function random(n) {
-
-        const value = Math.sin(n * 127.1 + 311.7)
-            * 43758.5453;
-
-        return value - Math.floor(value);
-
-    }
-
-    // IMAGEKIT ASSETS
-
-    for (let i = 0; i < COUNT; i++) {
-
-        const img = document.createElement("img");
-
-        const number = String(
-            (i % 9) + 1
-        ).padStart(2, "0");
-
-        img.src =
-            `https://ik.imagekit.io/k7xdtotaj/metal-${number}.png`;
-
-        img.className = "metal-particle";
-        img.alt = "";
-        img.draggable = false;
-
-        field.appendChild(img);
-
-        particles.push({
-
-            element: img,
-            size: 25 + random(i + 10) * 18,
-            rotation: random(i + 50) * 360
-
-        });
-
-    }
-
-    // CALCULATE FALLING PHYSICS
-
-    function simulate() {
-
-        width = field.clientWidth;
-        height = field.clientHeight;
-
-        if (!width || !height) return;
-
-        frames.length = 0;
-
-        // Invisible floor at the bottom
-
-        floor = height - 4;
-
-        const scale = width < 600 ? 0.75 : 1;
-
-        const fallTime = Math.sqrt(
-            2 * (floor + 60) / GRAVITY
-        );
-
-        const interval = INTERVAL
-
-        const bodies = particles.map((particle, i) => {
-
-            const size = particle.size * scale;
-
-            particle.element.style.width = `${size}px`;
-            particle.element.style.height = `${size}px`;
-
-            return {
-
-                x: width / 2,
-                y: -size,
-
-                vx: 0,
-                vy: 0,
-
-                radius: size * 0.43,
-                size: size,
-
-                angle: particle.rotation,
-
-                active: false,
-
-                start: 0.3 + i * interval
-
-            };
-
-        });
-
-        duration = COUNT * interval + 3;
-
-        const totalSteps = Math.ceil(duration / STEP);
-
-        for (let step = 0; step <= totalSteps; step++) {
-
-            const time = step * STEP;
-
-            // Gravity
-
-            bodies.forEach(body => {
-
-                if (time < body.start) return;
-
-                body.active = true;
-
-                body.vy += GRAVITY * STEP;
-
-                body.x += body.vx * STEP;
-                body.y += body.vy * STEP;
-
-                body.angle += body.vx * STEP * 2;
-
-                body.vx *= 0.999;
-
-            });
-
-            // Particle collisions
-
-            for (let iteration = 0; iteration < 5; iteration++) {
-
-                for (let i = 0; i < bodies.length; i++) {
-
-                    const a = bodies[i];
-
-                    if (!a.active) continue;
-
-                    for (let j = i + 1; j < bodies.length; j++) {
-
-                        const b = bodies[j];
-
-                        if (!b.active) continue;
-
-                        let dx = b.x - a.x;
-                        const dy = b.y - a.y;
-
-                        const minimum =
-                            a.radius + b.radius;
-
-                        let distance = Math.hypot(dx, dy);
-
-                        if (distance >= minimum) continue;
-
-                        // Break symmetry only on contact
-
-                        if (Math.abs(dx) < 0.01) {
-
-                            dx = random(j + 300) > 0.5
-                                ? 0.8
-                                : -0.8;
-
-                            distance = Math.hypot(dx, dy);
-
-                        }
-
-                        distance = Math.max(distance, 0.001);
-
-                        const nx = dx / distance;
-                        const ny = dy / distance;
-
-                        const overlap = Math.max(
-                            0,
-                            minimum - distance
-                        );
-
-                        a.x -= nx * overlap * 0.5;
-                        a.y -= ny * overlap * 0.5;
-
-                        b.x += nx * overlap * 0.5;
-                        b.y += ny * overlap * 0.5;
-
-                        const relativeX = b.vx - a.vx;
-                        const relativeY = b.vy - a.vy;
-
-                        const velocity =
-                            relativeX * nx + relativeY * ny;
-
-                        if (velocity < 0) {
-
-                            const impulse =
-                                -(1 + BOUNCE) * velocity / 2;
-
-                            a.vx -= impulse * nx;
-                            a.vy -= impulse * ny;
-
-                            b.vx += impulse * nx;
-                            b.vy += impulse * ny;
-
-                        }
-
-                    }
-
-                }
-
-                // Invisible floor
-
-                bodies.forEach(body => {
-
-                    if (!body.active) return;
-
-                    if (body.y + body.radius > floor) {
-
-                        body.y = floor - body.radius;
-
-                        if (body.vy > 0) {
-
-                            body.vy *= -BOUNCE;
-
-                        }
-
-                        body.vx *= 0.75;
-
-                        if (Math.abs(body.vy) < 10) {
-
-                            body.vy = 0;
-
-                        }
-
-                        if (Math.abs(body.vx) < 0.5) {
-
-                            body.vx = 0;
-
-                        }
-
-                    }
-
-                    // Keep particles inside the screen
-
-                    if (body.x < body.radius) {
-
-                        body.x = body.radius;
-
-                        body.vx =
-                            Math.abs(body.vx) * BOUNCE;
-
-                    }
-
-                    if (body.x > width - body.radius) {
-
-                        body.x = width - body.radius;
-
-                        body.vx =
-                            -Math.abs(body.vx) * BOUNCE;
-
-                    }
-
-                });
-
-            }
-
-            // Save animation frames
-
-            if (step % 4 === 0) {
-
-                frames.push(
-
-                    bodies.map(body => ({
-
-                        x: body.x,
-                        y: body.y,
-                        angle: body.angle,
-                        size: body.size,
-                        active: body.active
-
-                    }))
-
-                );
-
-            }
-
-        }
-
-    }
-
-    // RENDER FALLING PARTICLES
-
-    function render() {
-
-        if (!frames.length) return;
-
-        const position =
-            state.progress * (frames.length - 1);
-
-        const index = Math.floor(position);
-
-        const nextIndex = Math.min(
-            index + 1,
-            frames.length - 1
-        );
-
-        const blend = position - index;
-
-        const current = frames[index];
-        const next = frames[nextIndex];
-
-        particles.forEach((particle, i) => {
-
-            const a = current[i];
-            const b = next[i];
-
-            particle.element.style.opacity =
-                a.active ? "1" : "0";
-
-            const x = a.x + (b.x - a.x) * blend;
-            const y = a.y + (b.y - a.y) * blend;
-
-            const angle =
-                a.angle + (b.angle - a.angle) * blend;
-
-            particle.element.style.transform =
-
-                `translate3d(
-                    ${x - a.size / 2}px,
-                    ${y - a.size / 2}px,
-                    0
-                ) rotate(${angle}deg)`;
-
-        });
-
-    }
-
-    // TRAPDOOR — REMOVE THE INVISIBLE FLOOR
-
-    function renderExit(progress) {
-
-        if (!frames.length) return;
-
-        const finalFrame = frames[frames.length - 1];
-
-        particles.forEach((particle, i) => {
-
-            const body = finalFrame[i];
-
-            const delay = random(i + 900) * 0.08;
-
-            const t = gsap.utils.clamp(
-                0,
-                1,
-                (progress - delay) / (1 - delay)
-            );
-
-            // Accelerating downward movement
-
-            const fall = (height + 150) * t * t;
-
-            const rotation =
-                body.angle + t * (random(i + 950) - 0.5) * 90;
-
-            particle.element.style.opacity = "1";
-
-            particle.element.style.transform =
-
-                `translate3d(
-                    ${body.x - body.size / 2}px,
-                    ${body.y - body.size / 2 + fall}px,
-                    0
-                ) rotate(${rotation}deg)`;
-
-        });
-
-    }
-
- 
-// ==========================================
-// AUTOMATIC FALL + SCROLL CONTROL
-// ==========================================
-
-const copy = section.querySelector(".casting-copy");
-
-// Animation settings
-
-const AUTO_SPEED = 1.8;
-const SCROLL_SPEED = 1.35;
-const FALL_END = 0.78;
-const REVERSE_PAUSE = 220;
-
-const clamp = gsap.utils.clamp(0, 1);
-
-let lastProgress = 0;
-let lastMovement = 0;
-let lastDirection = 1;
-
-// INITIAL STATE
-
-simulate();
-render();
-
-// REDUCED MOTION
-
-if (window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-).matches) {
-
-    state.progress = 1;
-    render();
-
-    return;
-
+function smooth(a, b, t) {
+  const x = clamp((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
 }
 
-// TEXT ENTRANCE
+// LIQUID DEFORMATION PARAMETERS
 
-gsap.fromTo(
+const knots = [
+  0, .1, .22, .38, .53, .66, .76, .86, .94, 1
+];
 
-    copy.children,
+const RX = [
+  [205489.62, 3693.46, -8924.24, 1650],
+  [-31903.24, 10946.68, -2020.86, 1000],
+  [-11595.90, 3163.96, -771.88, 860],
+  [6962.07, -1822.25, -649.98, 770],
+  [17627.51, -2026.94, -726.71, 655],
+  [-285.71, 1128.57, -360, 565],
+  [-5442.74, 972.85, -142.86, 540],
+  [21629.65, -1898.24, -111.57, 530],
+  [0, 0, 0, 520]
+];
 
-    {
+const RY = [
+  [196962.03, 303.80, -6900, 1700],
+  [-37672.73, 8107.23, -930.38, 1210],
+  [2529.08, -1657.11, -612.11, 1150],
+  [9545.83, -2666.44, -948.15, 1020],
+  [872.11, 92.89, -1103.74, 850],
+  [-29462.90, 3299.99, -1035.37, 710],
+  [29736.72, -7381.08, -1259.26, 610],
+  [215445.11, -19193.44, -1843.37, 440],
+  [61728.40, 925.93, -777.78, 280]
+];
+
+const AMP = [
+  [-20642.21, -890.32, 1195.45, 0],
+  [8439.42, -2247.09, 398.12, 90],
+  [-2194.43, 204.83, 223.40, 120],
+  [-2351.78, 127.76, 120.42, 152],
+  [1977.95, -848.85, 0, 165],
+  [4624.78, -1758.29, -120.42, 155],
+  [6218.91, -2288.56, -333.33, 130],
+  [69107.03, -7347.59, -604.48, 80],
+  [16296.49, 1020.61, -453.24, 20]
+];
+
+// SMALL BLUE DROPLETS
+
+const spots = [
+  [791.39,870.74,.65851,.06553,6.63,1.4059],
+  [930.82,898.17,.81367,.07473,3.71,.66992],
+  [1050.90,223.58,.67656,.07681,10.88,.80966],
+  [875.61,840.93,.65965,.05518,4,1.36695],
+  [619.31,665.40,.86748,.09361,11.11,1.06213],
+  [1182.22,869.15,.79308,.07281,4.95,.97929],
+  [567.86,297.21,.60386,.06575,10.41,1.16555],
+  [1100.14,818.47,.76265,.09985,7.13,1.29448],
+  [610.93,814.58,.82894,.07322,3.44,1.08118],
+  [1160.76,339.31,.76297,.08330,10.35,.9667],
+  [1332.39,507.01,.63814,.06108,5.70,.81791],
+  [869.27,219.77,.77918,.0638,11.24,1.24492],
+  [471.31,659.66,.79796,.07292,8.16,1.25003],
+  [1192.93,776.05,.83296,.08657,5.04,1.34847],
+  [1203.57,289.50,.67561,.06095,10.04,1.35533],
+  [872.46,801.25,.70483,.0754,12.10,.74082],
+  [563.44,560.71,.66593,.09215,7.64,.66537],
+  [667.14,343.17,.61532,.08526,9.67,.68993],
+  [620.89,504.06,.83917,.09993,12.44,1.38015],
+  [529.71,673.03,.72684,.07979,10.47,.7943],
+  [1316.85,812.33,.58686,.0824,3.12,.73284],
+  [797.90,736.84,.69074,.07308,8.44,1.3569],
+  [1171.32,782.79,.71203,.09749,11.59,.67091],
+  [1257.92,831.54,.82002,.07397,8.97,1.13366],
+  [445.68,615.93,.60098,.07004,10.79,1.02873],
+  [941.64,282.70,.85364,.06412,11.51,1.10034],
+  [900.94,781.55,.83072,.08484,5.15,1.3495],
+  [495.59,598.07,.61778,.07257,4.47,1.36651],
+  [1141.69,847.09,.74774,.06011,4.85,1.118],
+  [1029.97,808.51,.62151,.08719,9.68,1.40507],
+  [1087.44,314.81,.69196,.07837,8.84,.73557],
+  [660.03,455.17,.62819,.06232,7.23,.80108],
+  [673.38,817.17,.84075,.07889,9.86,1.30289],
+  [1191.60,366.43,.84468,.07219,4.18,1.31467],
+  [1291.73,400.61,.871,.07446,6.94,.73264],
+  [987.66,191.61,.84397,.09884,11.33,.95374],
+  [1121.05,824.66,.71101,.05883,8.16,.72249],
+  [1313.49,632.13,.58827,.06301,9.99,.67434],
+  [1265.01,393.57,.73885,.08601,3.48,.87424],
+  [1110.25,331.29,.59573,.06361,5.22,1.0139]
+];
+
+// DETACHED WHITE FRAGMENTS
+
+const islands = [
+  [.37,.55,[185,680],[270,715],22,1.35],
+  [.40,.61,[1610,930],[1470,870],29,.90],
+  [.49,.70,[400,1050],[520,950],31,1.05],
+  [.57,.80,[390,655],[490,680],21,.80],
+  [.53,.73,[1540,325],[1450,380],24,1.18],
+  [.66,.87,[1460,770],[1340,710],16,.85],
+  [.27,.44,[110,410],[215,420],13,1.30]
+];
+
+function curve(t, coefficients) {
+  let i = knots.findIndex(k => k > t) - 1;
+
+  if (i < 0) {
+    i = t <= 0 ? 0 : coefficients.length - 1;
+  }
+
+  const x = t - knots[i];
+  const [a, b, c, d] = coefficients[i];
+
+  return ((a * x + b) * x + c) * x + d;
+}
+
+// VERTEX SHADER
+
+const vertexShader = `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position, 1.0);
+  }
+`;
+
+// FRAGMENT SHADER
+
+const fragmentShader = `
+  precision highp float;
+
+  varying vec2 vUv;
+
+  uniform sampler2D uNoise;
+  uniform sampler2D uSdf;
+  uniform float uProgress;
+  uniform float uDissolve;
+uniform sampler2D uTextMask;
+uniform vec4 uTextRect;
+uniform float uTextVisible;
+  uniform float uAspect;
+  uniform float uRx;
+  uniform float uRy;
+  uniform float uAmp;
+  uniform vec3 uGemMax;
+  uniform vec4 uSpots[40];
+  uniform vec4 uIslands[7];
+
+  const vec3 BLUE = vec3(13.0,41.0,197.0)/255.0;
+  const float PI = 3.141592653589793;
+
+  vec2 atlasUV(vec2 p, float band, vec2 size) {
+
+    vec2 q = clamp(
+      p / vec2(1920.0,1080.0),
+      0.0,
+      1.0
+    );
+
+    return vec2(
+      (q.x*(size.x-1.0)+0.5)/size.x,
+      (band*size.y+q.y*(size.y-1.0)+0.5)/(size.y*4.0)
+    );
+  }
+
+  float noiseBand(vec2 p, float band, float t) {
+
+    vec2 s = (
+      texture2D(
+        uNoise,
+        atlasUV(p,band,vec2(192.0,108.0))
+      ).rg - 0.5
+    ) * 9.0;
+
+    float phase =
+      2.0 * PI *
+      (t*(0.8+band*0.21)+0.16*band);
+
+    return dot(
+      s,
+      vec2(cos(phase),sin(phase))
+    );
+  }
+
+  float noiseField(vec2 p,float t) {
+    return
+      0.60*noiseBand(p,0.0,t) +
+      0.55*noiseBand(p,1.0,t) +
+      0.12*noiseBand(p,2.0,t) +
+      0.018*noiseBand(p,3.0,t);
+  }
+
+ float sdf(vec2 p, float band) {
+  vec2 s = texture2D(
+    uSdf,
+    atlasUV(p, band, vec2(960.0, 540.0))
+  ).rg;
+
+  float v = dot(s, vec2(256.0, 1.0)) / 257.0;
+
+  return 100.0 * tan((v - 0.5) * PI);
+}
+
+  void main() {
+
+    float t = uProgress;
+
+    if (t <= 0.00001) {
+      gl_FragColor = vec4(1.0);
+      return;
+    }
+
+    vec2 uv = vec2(vUv.x,1.0-vUv.y);
+
+    vec2 p = uv * vec2(1920.0,1080.0);
+
+    // Keep the correct ring proportions on mobile.
+
+    vec2 fit = vec2(
+      max(1920.0,1080.0*uAspect),
+      max(1080.0,1920.0/uAspect)
+    );
+
+    p = mix(
+      p,
+      (uv-0.5)*fit+vec2(960.0,540.0),
+      smoothstep(0.75,1.0,t)
+    );
+
+    float cx =
+      960.0 +
+      40.0*sin(2.0*PI*t*1.4)*sin(PI*t);
+
+    float cy =
+      540.0 +
+      30.0*sin(2.0*PI*t*1.1+0.5)*sin(PI*t);
+
+    float k =
+      2.65-0.45*smoothstep(0.4,0.8,t);
+
+    vec2 norm = abs(
+      (p-vec2(cx,cy))/vec2(uRx,uRy)
+    );
+
+    float base =
+      (1.0-pow(
+        pow(norm.x,k)+pow(norm.y,k),
+        1.0/k
+      ))*min(uRx,uRy);
+
+    float n = noiseField(p,t);
+
+    float lock = smoothstep(0.82,1.0,t);
+
+    float f =
+      mix(base,sdf(p,0.0),lock)+uAmp*n;
+
+    // Detached white droplets.
+
+    for (int i=0;i<7;i++) {
+
+      vec4 a = uIslands[i];
+
+      if (a.z > 0.0) {
+
+        float blob =
+          a.z-length((p-a.xy)/vec2(1.0,a.w)) +
+          (2.5/32.0)*a.z*n;
+
+        f = max(f,blob);
+      }
+    }
+
+    // Small blue droplets.
+
+    for (int i=0;i<40;i++) {
+
+      vec4 a = uSpots[i];
+
+      if (a.z > 0.0) {
+
+        float blob =
+          length((p-a.xy)/vec2(1.0,a.w)) -
+          a.z-(1.6/10.0)*a.z*n;
+
+        f = min(f,blob);
+      }
+    }
+
+    // The three openings of the final ring.
+
+    float g = smoothstep(0.75,1.0,t);
+
+    if (g > 0.0) {
+
+      vec3 sg = vec3(
+        sdf(p,1.0),
+        sdf(p,2.0),
+        sdf(p,3.0)
+      );
+
+      vec3 q =
+        sg -
+        pow(1.0-g,1.28)*(uGemMax+48.0) +
+        vec3(46.0*sin(PI*g)*n);
+
+      f = min(f,-max(q.x,max(q.y,q.z)));
+    }
+
+  // Final organic dissolution
+float d = uDissolve;
+
+if (d > 0.0) {
+  vec2 screenP = uv * vec2(1920.0, 1080.0);
+  vec2 center = screenP - vec2(960.0, 540.0);
+
+  float distanceToCenter = length(
+    center * vec2(1.0, 0.9)
+  );
+
+  float radius = mix(-120.0, 1450.0, d);
+
+  float dissolutionNoise =
+    noiseField(screenP, 1.0 + d * 0.5)
+    * 160.0
+    * sin(PI * d);
+
+  float spreading =
+    radius - distanceToCenter + dissolutionNoise;
+
+  f = max(f, spreading);
+}
+
+// Cleaner antialiasing
+float aa = max(fwidth(f) * 0.5, 0.01);
+float white = smoothstep(-aa, aa, f);
+
+if (d >= 0.999) {
+  white = 1.0;
+}
+
+// Background colour
+vec3 backgroundColor = mix(
+  BLUE,
+  vec3(1.0),
+  white
+);
+
+// Text contrast based on the background
+vec3 textColor = mix(
+  vec3(1.0),
+  vec3(0.0),
+  white
+);
+
+float textAlpha = 0.0;
+
+if (uTextVisible > 0.5) {
+  vec2 textUV = (uv - uTextRect.xy) / uTextRect.zw;
+
+  if (
+    textUV.x >= 0.0 &&
+    textUV.x <= 1.0 &&
+    textUV.y >= 0.0 &&
+    textUV.y <= 1.0
+  ) {
+    vec4 mask = texture2D(uTextMask, textUV);
+
+textAlpha = mask.a;
+
+float eyebrow = step(
+  0.5,
+  (mask.r - mask.g) / max(mask.r, 0.0001)
+);
+
+textColor = mix(
+  textColor,
+  mix(vec3(1.0), BLUE, white),
+  eyebrow
+);;
+  }
+}
+
+vec3 finalColor = mix(
+  backgroundColor,
+  textColor,
+  textAlpha
+);
+
+gl_FragColor = vec4(finalColor, 1.0);
+  }
+`;
+
+// =====================================================
+// WEBGL SETUP
+// =====================================================
+
+if (section && field && copy && window.gsap && window.ScrollTrigger) {
+
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+
+  const canvas = document.createElement("canvas");
+
+  canvas.className = "casting-liquid-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.visibility = "hidden";
+
+  field.replaceChildren(canvas);
+
+  const reduced =
+    window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches ||
+    document.documentElement.classList.contains(
+      "reduced-motion"
+    );
+
+  let renderer = null;
+  let material = null;
+  let scene = null;
+  let camera = null;
+
+  const textCanvas = document.createElement("canvas");
+  const textContext = textCanvas.getContext("2d");
+  
+  let textTexture = new THREE.CanvasTexture(textCanvas);
+  
+  textTexture.flipY = false;
+  textTexture.minFilter = THREE.LinearFilter;
+  textTexture.magFilter = THREE.LinearFilter;
+  textTexture.generateMipmaps = false;
+  textTexture.colorSpace = THREE.NoColorSpace;
+  
+  let textDirty = true;
+  
+  const TEXT_PADDING = 12;
+  
+  function buildTextMask() {
+    const box = copy.getBoundingClientRect();
+  
+    const width = Math.ceil(box.width) + TEXT_PADDING * 2;
+    const height = Math.ceil(box.height) + TEXT_PADDING * 2;
+  
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+  
+    textCanvas.width = Math.ceil(width * scale);
+    textCanvas.height = Math.ceil(height * scale);
+  
+    textContext.setTransform(scale, 0, 0, scale, 0, 0);
+    textContext.clearRect(0, 0, width, height);
+  
+    textContext.fillStyle = "#fff";
+    textContext.textBaseline = "alphabetic";
+    textContext.textAlign = "left";
+  
+    for (const element of copy.children) {
+        textContext.fillStyle =
+  element.classList.contains("casting-eyebrow")
+    ? "#ff0000"
+    : "#ffffff";
+      const style = getComputedStyle(element);
+  
+      textContext.font =
+        `${style.fontStyle} ${style.fontWeight} ` +
+        `${style.fontSize} ${style.fontFamily}`;
+  
+      if ("letterSpacing" in textContext) {
+        textContext.letterSpacing =
+          style.letterSpacing === "normal"
+            ? "0px"
+            : style.letterSpacing;
+      }
+  
+      const walker = document.createTreeWalker(
+        element,
+        NodeFilter.SHOW_TEXT
+      );
+  
+      const lines = [];
+      let node;
+  
+      while ((node = walker.nextNode())) {
+        const range = document.createRange();
+  
+        for (let i = 0; i < node.length; i++) {
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+  
+          const rect = range.getBoundingClientRect();
+  
+          if (!rect.width || !rect.height) continue;
+  
+          let line = lines.find(
+            item => Math.abs(item.top - rect.top) < 2
+          );
+  
+          if (!line) {
+            line = {
+              text: "",
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right
+            };
+  
+            lines.push(line);
+          }
+  
+          line.text += node.textContent[i];
+          line.left = Math.min(line.left, rect.left);
+          line.right = Math.max(line.right, rect.right);
+        }
+      }
+  
+      for (const line of lines) {
+        let content = line.text.trim().replace(/\s+/g, " ");
+  
+        if (!content) continue;
+  
+        if (style.textTransform === "uppercase") {
+          content = content.toUpperCase();
+        }
+  
+        const metrics = textContext.measureText(content);
+        const fontSize = parseFloat(style.fontSize);
+  
+        const ascent =
+          metrics.fontBoundingBoxAscent ?? fontSize * 0.8;
+  
+        const descent =
+          metrics.fontBoundingBoxDescent ?? fontSize * 0.2;
+  
+        const x = line.left - box.left + TEXT_PADDING;
+  
+        const y =
+          (line.top + line.bottom) / 2 -
+          box.top +
+          (ascent - descent) / 2 +
+          TEXT_PADDING;
+  
+        textContext.fillText(
+          content,
+          x,
+          y,
+          line.right - line.left
+        );
+      }
+    }
+  
+    textTexture.dispose();
+
+textTexture = new THREE.CanvasTexture(textCanvas);
+
+textTexture.flipY = false;
+textTexture.minFilter = THREE.LinearFilter;
+textTexture.magFilter = THREE.LinearFilter;
+textTexture.generateMipmaps = false;
+textTexture.colorSpace = THREE.NoColorSpace;
+
+material.uniforms.uTextMask.value = textTexture;
+
+textTexture.needsUpdate = true;
+    textDirty = false;
+  }
+
+  let ready = false;
+  let failed = false;
+
+  let progress = 0;
+  let rendered = -1;
+  let renderedW = 0;
+  let renderedH = 0;
+
+  const finalURL = new URL(
+    "./assets/casting/final.svg",
+    import.meta.url
+  ).href;
+
+  // Static fallback if WebGL is unavailable.
+
+  function fallback() {
+
+    canvas.style.display = "none";
+
+    field.style.backgroundColor =
+      progress >= .96 ? "#0D29C5" : "#fff";
+
+    field.style.backgroundImage =
+      progress >= .96
+        ? `url("${finalURL}")`
+        : "none";
+
+    field.style.backgroundPosition = "center";
+    field.style.backgroundSize = "contain";
+    field.style.backgroundRepeat = "no-repeat";
+  }
+
+  // UPDATE LIQUID PARAMETERS
+
+  function updateUniforms(t) {
+
+    const u = material.uniforms;
+
+    u.uProgress.value = t;
+
+    u.uRx.value = curve(t,RX);
+
+    u.uRy.value =
+      curve(t,RY) + 145*smooth(.75,1,t);
+
+    u.uAmp.value = curve(t,AMP);
+
+    const blueDrops = new Float32Array(40*4);
+
+    spots.forEach(
+      ([cx,cy,peak,span,r,aspect],i) => {
+
+        let z = Math.max(
+          0,
+          1-Math.abs(t-peak)/span
+        );
+
+        z = z*z*(3-2*z);
+
+        if (z > 0) {
+
+          blueDrops.set([
+            cx+12*Math.sin(t*7+cx),
+            cy+9*Math.sin(t*9+cy),
+            r*z,
+            aspect
+          ],i*4);
+        }
+      }
+    );
+
+    const whiteDrops = new Float32Array(7*4);
+
+    islands.forEach(
+      ([a,b,start,end,r,sy],i) => {
+
+        if (t > a && t < b) {
+
+          const s = (t-a)/(b-a);
+
+          const z = Math.pow(
+            Math.sin(Math.PI*s),
+            1.4
+          );
+
+          whiteDrops.set([
+            start[0]+(end[0]-start[0])*s,
+            start[1]+(end[1]-start[1])*s,
+            r*z,
+            sy
+          ],i*4);
+        }
+      }
+    );
+
+    u.uSpots.value.set(blueDrops);
+    u.uIslands.value.set(whiteDrops);
+  }
+
+  function render(force = false) {
+
+    if (reduced || failed) {
+      copy.classList.remove("is-mask-active");
+      fallback();
+  
+      if (dissolve >= 0.999) {
+        field.style.backgroundColor = "#fff";
+        field.style.backgroundImage = "none";
+      }
+  
+      return;
+    }
+  
+    if (!ready) return;
+  
+    const w = field.clientWidth;
+    const h = field.clientHeight;
+  
+    if (!w || !h) return;
+  
+    if (w !== renderedW || h !== renderedH) {
+  
+      renderer.setPixelRatio(
+        Math.min(
+          window.devicePixelRatio || 1,
+          2,
+          2560 / w,
+          1440 / h
+        )
+      );
+  
+      renderer.setSize(w, h, false);
+  
+      material.uniforms.uAspect.value = w / h;
+  
+      renderedW = w;
+      renderedH = h;
+  
+      textDirty = true;
+    }
+  
+    updateUniforms(progress);
+  
+    const u = material.uniforms;
+  
+    u.uDissolve.value = dissolve;
+  
+    if (progress > 0.00001) {
+  
+      if (textDirty) {
+        buildTextMask();
+      }
+  
+      const fieldRect = field.getBoundingClientRect();
+      const copyRect = copy.getBoundingClientRect();
+  
+      u.uTextRect.value.set(
+        (copyRect.left - fieldRect.left - TEXT_PADDING) / w,
+        (copyRect.top - fieldRect.top - TEXT_PADDING) / h,
+        (Math.ceil(copyRect.width) + TEXT_PADDING * 2) / w,
+        (Math.ceil(copyRect.height) + TEXT_PADDING * 2) / h
+      );
+  
+      u.uTextVisible.value = 1;
+  
+    } else {
+  
+      u.uTextVisible.value = 0;
+  
+    }
+  
+    renderer.render(scene, camera);
+  
+    copy.classList.toggle(
+      "is-mask-active",
+      progress > 0.00001
+    );
+  
+    rendered = progress;
+  }
+  
+  if (document.fonts) {
+    document.fonts.ready.then(() => {
+      textDirty = true;
+      render(true);
+    });
+  }
+
+  // INITIALIZE THREE.JS
+
+  async function init() {
+
+    try {
+
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: false,
+        antialias: false,
+        powerPreference: "low-power"
+      });
+
+      const loader = new THREE.TextureLoader();
+
+      const [noise,sdf] = await Promise.all([
+
+        loader.loadAsync(
+          new URL(
+            "./assets/casting/noise.png",
+            import.meta.url
+          ).href
+        ),
+
+        loader.loadAsync(
+          new URL(
+            "./assets/casting/silhouette.png",
+            import.meta.url
+          ).href
+        )
+      ]);
+
+      for (const texture of [noise,sdf]) {
+
+        texture.colorSpace = THREE.NoColorSpace;
+        texture.flipY = false;
+
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+
+        texture.generateMipmaps = false;
+        texture.needsUpdate = true;
+      }
+
+      material = new THREE.ShaderMaterial({
+
+        uniforms: {
+
+          uNoise: { value: noise },
+          uSdf: { value: sdf },
+
+          uProgress: { value: 0 },
+
+          uDissolve: { value: 0 },
+uTextMask: { value: textTexture },
+uTextRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+uTextVisible: { value: 0 },
+
+          uAspect: { value: 1.7778 },
+
+          uRx: { value: 1650 },
+          uRy: { value: 1700 },
+          uAmp: { value: 0 },
+
+          uGemMax: {
+            value: new THREE.Vector3(
+              98.22462,
+              84.40693,
+              91.5
+            )
+          },
+
+          uSpots: {
+            value: new Float32Array(40*4)
+          },
+
+          uIslands: {
+            value: new Float32Array(7*4)
+          }
+        },
+
+        vertexShader,
+        fragmentShader,
+
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false
+      });
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.OrthographicCamera(
+        -1,1,1,-1,0,1
+      );
+
+      const mesh = new THREE.Mesh(
+
+        new THREE.PlaneGeometry(2,2),
+
+        material
+      );
+
+      mesh.frustumCulled = false;
+
+      scene.add(mesh);
+
+      ready = true;
+
+      render(true);
+
+      canvas.style.visibility = "visible";
+
+    } catch (error) {
+
+      console.warn(
+        "Simuero casting: shader unavailable",
+        error
+      );
+
+      failed = true;
+
+      fallback();
+    }
+  }
+
+  // REDUCED MOTION
+
+  if (reduced) {
+
+    progress = 1;
+
+    fallback();
+
+    field.style.opacity = ".16";
+
+  } else {
+
+    // TEXT ENTRANCE
+
+    gsap.fromTo(
+
+      copy.children,
+
+      {
         y: 180,
-        autoAlpha: 0
-    },
+        autoAlpha: 1
+      },
 
-    {
+      {
         y: 0,
         autoAlpha: 1,
-
         ease: "none",
 
         scrollTrigger: {
 
-            trigger: section,
-            start: "top bottom",
-            end: "top top",
-            scrub: true
-
+          trigger: section,
+          start: "top bottom",
+          end: "top top",
+          scrub: true
         }
-
-    }
-
-);
-
-
-// SCROLL PROGRESS
-
-const castingTrigger = ScrollTrigger.create({
-
-    trigger: section,
-
-    start: "top top",
-    end: "bottom bottom",
-
-    invalidateOnRefresh: true,
-
-    onRefresh: self => {
-
-        lastProgress = self.progress;
-
-    }
-
-});
-
-// HYBRID ANIMATION
-
-function updateCasting(time, deltaTime) {
-
-    if (!frames.length) return;
-
-    const progress = castingTrigger.progress;
-
-    const delta = progress - lastProgress;
-
-    const now = performance.now();
-
-    const seconds = Math.min(
-        deltaTime / 1000,
-        0.05
+      }
     );
-
-    const active =
-
-        castingTrigger.isActive ||
-
-        Math.abs(
-            castingTrigger.scroll() -
-            castingTrigger.start
-        ) < 2;
-
-   
-// Keep text centred until the trapdoor opens
-
-const textProgress = clamp(
-    (progress - FALL_END) / (1 - FALL_END)
-);
-
-const textOffset =
-    textProgress * height * 0.85;
-
-
-    copy.style.transform =
-
-        `translate(-50%, -50%)
-         translateY(${-textOffset}px)`;
-
-    // Reset when scrolling above the section
-
-    if (!active && progress === 0) {
-
-        if (lastProgress > 0) {
-
-            state.progress = 0;
-            render();
-
-        }
-
-        lastProgress = progress;
-
-        return;
-
-    }
-
-    // Detect scroll direction
-
-    if (Math.abs(delta) > 0.00001) {
-
-        lastMovement = now;
-
-        lastDirection = delta > 0 ? 1 : -1;
-
-    }
-
-    // TRAPDOOR PHASE
-
-    if (progress >= FALL_END) {
-
-        state.progress = 1;
-
-        const exitProgress = clamp(
-
-            (progress - FALL_END) /
-            (1 - FALL_END)
-
-        );
-
-        renderExit(exitProgress);
-
-        lastProgress = progress;
-
-        return;
-
-    }
-
-    // RETURNING FROM THE TRAPDOOR
-
-    if (lastProgress >= FALL_END) {
-
-        state.progress = 1;
-
-    }
 
     // SCROLL CONTROL
 
-    const previousFall = Math.min(
-        lastProgress,
-        FALL_END
-    );
+    function update(self) {
 
-    const currentFall = Math.min(
-        progress,
-        FALL_END
-    );
+  progress = clamp(self.progress / END);
 
-    const scrollDelta =
-        currentFall - previousFall;
+  dissolve = clamp(
+    (self.progress - DISSOLVE_START) /
+    (1 - DISSOLVE_START)
+  );
 
-    state.progress +=
+  const exit = clamp(
+    (self.progress - END) / (1 - END)
+  );
 
-        (scrollDelta / FALL_END) *
-        SCROLL_SPEED;
+  const offset =
+    exit * field.clientHeight * 0.85;
 
-    // Pause automatic playback while reversing
+  copy.style.transform =
+    `translate(-50%, -50%)
+     translateY(${-offset}px)`;
 
-    const reversing =
+  copy.style.textShadow = "none";
 
-        lastDirection === -1 &&
-
-        now - lastMovement < REVERSE_PAUSE;
-
-    // AUTOMATIC FALL
-
-    if (active && !reversing && duration > 0) {
-
-        state.progress +=
-
-            (seconds * AUTO_SPEED) / duration;
-
-    }
-
-    // Keep progress within animation limits
-
-    state.progress = clamp(state.progress);
-
-    render();
-
-    lastProgress = progress;
-
+  render();
 }
 
-// Run together with GSAP and Lenis
+    ScrollTrigger.create({
 
-gsap.ticker.add(updateCasting);
+      trigger: section,
 
-// RESPONSIVE
+      start: "top top",
+      end: "bottom bottom",
 
-let resizeTimer;
+      invalidateOnRefresh: true,
 
-window.addEventListener("resize", () => {
+      onUpdate: update,
+      onRefresh: update
+    });
 
-    clearTimeout(resizeTimer);
+    // Load the shader only when approaching chapter 05.
 
-    resizeTimer = setTimeout(() => {
+    if ("IntersectionObserver" in window) {
 
-        simulate();
+      const watcher = new IntersectionObserver(
 
-        ScrollTrigger.refresh();
+        entries => {
 
-        if (castingTrigger.progress >= FALL_END) {
+          if (
+            entries.some(e => e.isIntersecting)
+          ) {
 
-            renderExit(
+            watcher.disconnect();
 
-                clamp(
+            init();
+          }
+        },
 
-                    (castingTrigger.progress - FALL_END) /
-                    (1 - FALL_END)
-
-                )
-
-            );
-
-        } else {
-
-            render();
-
+        {
+          rootMargin: "150% 0px"
         }
+      );
 
-    }, 200);
+      watcher.observe(section);
 
-});
+    } else {
 
-})();
+      init();
+    }
+
+    // RESPONSIVE
+
+    if ("ResizeObserver" in window) {
+
+      new ResizeObserver(
+
+        () => render(true)
+
+      ).observe(field);
+
+    } else {
+
+      window.addEventListener(
+        "resize",
+        () => render(true)
+      );
+    }
+  }
+}
