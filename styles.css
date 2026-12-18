@@ -1266,3 +1266,426 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   CHAPTER TITLES
+   Same style for every section, taken from the Figma:
+   small blue Times New Roman chapter title,
+   bigger subtitle and the text that explains it.
+   ========================================================= */
+
+.wax-section__eyebrow,
+.stone-eyebrow,
+.setting-eyebrow,
+.piece-eyebrow,
+.catalog-eyebrow {
+  color: #232a73;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.wax-section__content h2,
+.stone-title,
+.setting-title,
+.piece-copy h2,
+.catalog-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8vw, 38px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.stone-title,
+.setting-title {
+  margin: 0 0 16px;
+}
+
+.stone-eyebrow,
+.setting-eyebrow,
+.catalog-eyebrow {
+  margin-bottom: 16px;
+}
+
+.wax-section__description,
+.stone-copy > p:last-child,
+.setting-copy > p:last-child,
+.piece-description {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+@media (min-width: 768px) {
+  .wax-section__eyebrow,
+  .stone-eyebrow,
+  .setting-eyebrow,
+  .piece-eyebrow,
+  .catalog-eyebrow {
+    font-size: 12px;
+  }
+
+  .wax-section__content h2,
+  .stone-title,
+  .setting-title,
+  .piece-copy h2,
+  .catalog-title {
+    font-size: clamp(36px, 3.4vw, 48px);
+  }
+
+  .wax-section__description,
+  .stone-copy > p:last-child,
+  .setting-copy > p:last-child,
+  .piece-description {
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.3;
+  }
+}
+
+/* =========================================================
+   FINAL PIECE — RING PARKED IN THE TOP-RIGHT CORNER
+   When the ring arrives at the corner it moves to the body
+   and stays fixed there while the rest of the page scrolls.
+   ========================================================= */
+
+.piece-model-wrap.is-docked {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+
+  transform: scale(var(--dock-scale, 1)) !important;
+  transform-origin: center center;
+}
+
+.piece-model-wrap.is-docked #final-ring {
+  pointer-events: none;
+}
+
+/* The final piece text sits lower, with room below the header
+   and beside the ring parked in the top-right corner. */
+
+@media (max-width: 767px) {
+  .piece-copy {
+    top: 24%;
+  }
+}
+
+/* On desktop the whole final piece composition (text, big ring
+   and drag hint) sits a bit lower, so there is more room
+   below the header. Mobile keeps its own positions. */
+
+@media (min-width: 768px) {
+  .piece-copy {
+    top: 14%;
+  }
+
+  .piece-model-wrap {
+    top: 55%;
+  }
+
+  .piece-hint {
+    top: calc(55% + min(27svh, 250px) + 35px);
+  }
+}
+
+/* ==============================
+   05. THE TRANSFORMATION
+   ============================== */
+
+.casting-section {
+  position: relative;
+  width: 100%;
+  height: calc(100svh + 2200px);
+  background: #fff;
+  isolation: isolate;
+}
+
+.casting-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #fff;
+}
+
+.casting-particles {
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.metal-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  opacity: 0;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Same composition as the stone chapter */
+
+.casting-copy {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: min(78vw, 390px);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: #171717;
+  pointer-events: none;
+}
+
+.casting-eyebrow {
+  margin: 0 0 16px;
+  color: #232a73;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.casting-title {
+  margin: 0 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8vw, 38px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.casting-copy > p:last-child {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+@media (min-width: 768px) {
+  .casting-copy {
+    width: min(70vw, 520px);
+  }
+
+  .casting-eyebrow {
+    font-size: 12px;
+  }
+
+  .casting-title {
+    font-size: clamp(36px, 3.4vw, 48px);
+  }
+
+  .casting-copy > p:last-child {
+    font-size: clamp(18px, 1.7vw, 24px);
+    line-height: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casting-section {
+    height: auto;
+  }
+
+  .casting-stage {
+    position: relative;
+  }
+
+  .metal-particle {
+    will-change: auto;
+  }
+}
+/* ==============================
+   06. THE FINAL TOUCH
+   Raw casting (SVG) vs finished piece (photo).
+   The divider moves with the scroll and can be dragged.
+   ============================== */
+
+@layer components {
+  .finish-section {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    color: #171717;
+  }
+
+  .finish-stage {
+    position: relative;
+    width: 100%;
+    min-height: 100svh;
+    padding: calc(var(--header-height) + 24px) 20px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* Same composition as the casting chapter */
+
+  .finish-copy {
+    width: min(86vw, 390px);
+    text-align: center;
+  }
+
+  .finish-eyebrow {
+    margin: 0 0 16px;
+    color: #232a73;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .finish-title {
+    margin: 0 0 16px;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 8vw, 38px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .finish-copy > p:last-child {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  /* ---------- Before / after ---------- */
+
+  .finish-figure {
+    width: min(86vw, 440px);
+  }
+
+  .finish-compare {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 395 / 265;
+    overflow: hidden;
+    background: #fff;
+    cursor: ew-resize;
+    touch-action: pan-y; /* the page can still scroll vertically on touch */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .finish-raw,
+  .finish-after {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .finish-after {
+    object-fit: contain;
+    clip-path: inset(0 0 0 50%);
+    pointer-events: none;
+  }
+
+  .finish-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: #171717;
+    outline-offset: 6px;
+  }
+
+  /* Bigger hit area so it is easy to grab with a finger */
+  .finish-handle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -22px;
+    width: 44px;
+  }
+
+  .finish-handle::after {
+    content: "\2194";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    display: grid;
+    place-content: center;
+    border: 1px solid #171717;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 14px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+
+  .finish-handle:hover::after,
+  .finish-handle:focus-visible::after {
+    transform: scale(1.12);
+  }
+
+  .finish-handle:focus-visible {
+    outline: 2px solid #232a73;
+  }
+
+  .finish-labels {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0 0;
+    color: #777;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  @media (min-width: 768px) {
+    .finish-stage {
+      gap: 36px;
+    }
+
+    .finish-copy {
+      width: min(70vw, 520px);
+    }
+
+    .finish-eyebrow {
+      font-size: 12px;
+    }
+
+    .finish-title {
+      font-size: clamp(36px, 3.4vw, 48px);
+    }
+
+    .finish-copy > p:last-child {
+      font-size: clamp(18px, 1.7vw, 24px);
+      line-height: 1.3;
+    }
+
+    .finish-figure {
+      width: min(40vw, 500px);
+    }
+  }
+}
