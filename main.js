@@ -1203,8 +1203,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     );
 
     // PHASE 4 — RING MOVES TO THE TOP-RIGHT CORNER
-    // On mobile the ring starts lower (66%), so it travels further up
-    // and ends smaller so it fits in the corner.
+    // The ring starts centred (50%) on every screen, and ends
+    // smaller so it fits in the corner.
 
     const isMobile = window.innerWidth < 768;
 
@@ -1214,7 +1214,7 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
     timeline.to(modelWrap, {
       x: () => window.innerWidth * (isMobile ? 0.27 : 0.34),
-      y: () => -window.innerHeight * (isMobile ? 0.56 : 0.36),
+      y: () => -window.innerHeight * (isMobile ? 0.4 : 0.31),
       scale: isMobile ? 0.13 : 0.34,
       // It arrives looking at the front (no side turn)
       rotationY: 0,
@@ -1313,9 +1313,9 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
     
         const y =
     
-            stage.clientHeight * (isMobile ? 0.66 : 0.55) -
+            stage.clientHeight * 0.5 -
     
-            window.innerHeight * (isMobile ? 0.56 : 0.36);
+            window.innerHeight * (isMobile ? 0.4 : 0.31);
     
         modelWrap.style.left = `${x - w / 2}px`;
     
@@ -1590,4 +1590,29 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 
   // Photos can change the size of the page when they load
   window.addEventListener("load", () => ScrollTrigger.refresh());
+})();
+
+/* =========================================================
+   ANIMATIONS ON / OFF BUTTON (footer)
+   Saves the choice and reloads, so Lenis and ScrollTrigger
+   start again cleanly with the new setting.
+   ========================================================= */
+
+(() => {
+  const button = document.querySelector("[data-motion-toggle]");
+
+  if (!button) return;
+
+  const reduced = document.documentElement.classList.contains("reduced-motion");
+
+  button.textContent = reduced ? "Animations: Off" : "Animations: On";
+  button.setAttribute("aria-pressed", reduced ? "true" : "false");
+
+  button.addEventListener("click", () => {
+    try {
+      localStorage.setItem("simuero-reduced-motion", reduced ? "off" : "on");
+    } catch (error) {}
+
+    location.reload();
+  });
 })();
