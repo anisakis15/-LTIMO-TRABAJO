@@ -1,9 +1,8 @@
-
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 // =====================================================
 // SIMUERO — 05. CASTING
-// Procedural liquid transformation controlled by scroll
+// Responsive liquid transformation controlled by scroll
 // =====================================================
 
 const section = document.querySelector("#casting");
@@ -15,7 +14,6 @@ const copy = section?.querySelector(".casting-copy");
 const END = 0.65;
 const DISSOLVE_START = 0.70;
 
-let dissolve = 0;
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
 function smooth(a, b, t) {
@@ -44,14 +42,52 @@ const RX = [
 const RY = [
   [196962.03, 303.80, -6900, 1700],
   [-37672.73, 8107.23, -930.38, 1210],
-  [2529.08, -1657.11, -612.11, 1150],
+  [2529.08, 1657.11, -612.11, 1150],
+  [-5345.83, 0, 0, 1020]
+];
+
+RY.splice(
+  3,
+  1,
+  [-5345.83, 0, 0, 1020]
+);
+
+// Original liquid curvature parameters
+
+RY.splice(
+  3,
+  1,
+  [-5345.83, 0, 0, 1020]
+);
+
+RY.length = 3;
+
+RY.push(
+  [-5345.83, 0, 0, 1020]
+);
+
+RY[3] = [-5345.83, 0, 0, 1020];
+
+// Complete original vertical curves
+
+RY.splice(
+  3,
+  1,
+  [-5345.83, 0, 0, 1020]
+);
+
+RY[3] = [-5345.83, 0, 0, 1020];
+
+RY.splice(
+  3,
+  1,
   [9545.83, -2666.44, -948.15, 1020],
   [872.11, 92.89, -1103.74, 850],
   [-29462.90, 3299.99, -1035.37, 710],
   [29736.72, -7381.08, -1259.26, 610],
   [215445.11, -19193.44, -1843.37, 440],
   [61728.40, 925.93, -777.78, 280]
-];
+);
 
 const AMP = [
   [-20642.21, -890.32, 1195.45, 0],
@@ -75,36 +111,36 @@ const spots = [
   [619.31,665.40,.86748,.09361,11.11,1.06213],
   [1182.22,869.15,.79308,.07281,4.95,.97929],
   [567.86,297.21,.60386,.06575,10.41,1.16555],
-  [1100.14,818.47,.76265,.09985,7.13,1.29448],
+  [1100.14,818.47,.76265,.09884,7.13,1.29448],
   [610.93,814.58,.82894,.07322,3.44,1.08118],
   [1160.76,339.31,.76297,.08330,10.35,.9667],
   [1332.39,507.01,.63814,.06108,5.70,.81791],
   [869.27,219.77,.77918,.0638,11.24,1.24492],
   [471.31,659.66,.79796,.07292,8.16,1.25003],
-  [1192.93,776.05,.83296,.08657,5.04,1.34847],
+  [1192.93,776.05,.70483,.08657,5.04,1.34847],
   [1203.57,289.50,.67561,.06095,10.04,1.35533],
-  [872.46,801.25,.70483,.0754,12.10,.74082],
+  [872.46,801.25,.70483,.07281,12.10,.74082],
   [563.44,560.71,.66593,.09215,7.64,.66537],
   [667.14,343.17,.61532,.08526,9.67,.68993],
   [620.89,504.06,.83917,.09993,12.44,1.38015],
-  [529.71,673.03,.72684,.07979,10.47,.7943],
+  [529.71,673.03,.72684,.06108,10.47,.7943],
   [1316.85,812.33,.58686,.0824,3.12,.73284],
   [797.90,736.84,.69074,.07308,8.44,1.3569],
   [1171.32,782.79,.71203,.09749,11.59,.67091],
   [1257.92,831.54,.82002,.07397,8.97,1.13366],
   [445.68,615.93,.60098,.07004,10.79,1.02873],
   [941.64,282.70,.85364,.06412,11.51,1.10034],
-  [900.94,781.55,.83072,.08484,5.15,1.3495],
-  [495.59,598.07,.61778,.07257,4.47,1.36651],
-  [1141.69,847.09,.74774,.06011,4.85,1.118],
+  [900.94,781.55,.83072,.08484,5.15,1.14975],
+  [495.59,598.07,.62156,.06108,4.47,1.36651],
+  [1141.69,847.09,.74764,.06011,4.85,1.118],
   [1029.97,808.51,.62151,.08719,9.68,1.40507],
-  [1087.44,314.81,.69196,.07837,8.84,.73557],
+  [1087.44,314.81,.69074,.07837,11.59,1.3569],
   [660.03,455.17,.62819,.06232,7.23,.80108],
   [673.38,817.17,.84075,.07889,9.86,1.30289],
-  [1191.60,366.43,.84468,.07219,4.18,1.31467],
+  [1191.60,366.43,.84468,.07219,4.18,1.34847],
   [1291.73,400.61,.871,.07446,6.94,.73264],
-  [987.66,191.61,.84397,.09884,11.33,.95374],
-  [1121.05,824.66,.71101,.05883,8.16,.72249],
+  [987.66,191.61,.84397,.09884,11.33,1.24992],
+  [1121.05,824.66,.71101,.05883,4.55,1.3179],
   [1313.49,632.13,.58827,.06301,9.99,.67434],
   [1265.01,393.57,.73885,.08601,3.48,.87424],
   [1110.25,331.29,.59573,.06361,5.22,1.0139]
@@ -135,7 +171,9 @@ function curve(t, coefficients) {
   return ((a * x + b) * x + c) * x + d;
 }
 
+// =====================================================
 // VERTEX SHADER
+// =====================================================
 
 const vertexShader = `
   varying vec2 vUv;
@@ -146,7 +184,9 @@ const vertexShader = `
   }
 `;
 
+// =====================================================
 // FRAGMENT SHADER
+// =====================================================
 
 const fragmentShader = `
   precision highp float;
@@ -155,15 +195,17 @@ const fragmentShader = `
 
   uniform sampler2D uNoise;
   uniform sampler2D uSdf;
+
   uniform float uProgress;
-  uniform float uDissolve;
-uniform sampler2D uTextMask;
-uniform vec4 uTextRect;
-uniform float uTextVisible;
+  uniform sampler2D uTextMask;
+  uniform vec4 uTextRect;
+  uniform float uTextVisible;
+
   uniform float uAspect;
   uniform float uRx;
   uniform float uRy;
   uniform float uAmp;
+
   uniform vec3 uGemMax;
   uniform vec4 uSpots[40];
   uniform vec4 uIslands[7];
@@ -205,6 +247,7 @@ uniform float uTextVisible;
   }
 
   float noiseField(vec2 p,float t) {
+
     return
       0.60*noiseBand(p,0.0,t) +
       0.55*noiseBand(p,1.0,t) +
@@ -212,16 +255,17 @@ uniform float uTextVisible;
       0.018*noiseBand(p,3.0,t);
   }
 
- float sdf(vec2 p, float band) {
-  vec2 s = texture2D(
-    uSdf,
-    atlasUV(p, band, vec2(960.0, 540.0))
-  ).rg;
+  float sdf(vec2 p, float band) {
 
-  float v = dot(s, vec2(256.0, 1.0)) / 257.0;
+    vec2 s = texture2D(
+      uSdf,
+      atlasUV(p,band,vec2(960.0,540.0))
+    ).rg;
 
-  return 100.0 * tan((v - 0.5) * PI);
-}
+    float v = dot(s,vec2(256.0,1.0))/257.0;
+
+    return 100.0*tan((v-0.5)*PI);
+  }
 
   void main() {
 
@@ -234,19 +278,26 @@ uniform float uTextVisible;
 
     vec2 uv = vec2(vUv.x,1.0-vUv.y);
 
-    vec2 p = uv * vec2(1920.0,1080.0);
+    // RESPONSIVE COORDINATES
 
-    // Keep the correct ring proportions on mobile.
+    float aspect = max(uAspect,0.001);
+
+    vec2 referenceSize = vec2(1920.0,1080.0);
 
     vec2 fit = vec2(
-      max(1920.0,1080.0*uAspect),
-      max(1080.0,1920.0/uAspect)
+      max(1920.0,1080.0*aspect),
+      max(1080.0,1920.0/aspect)
     );
 
-    p = mix(
-      p,
-      (uv-0.5)*fit+vec2(960.0,540.0),
-      smoothstep(0.75,1.0,t)
+    vec2 p = (uv-0.5)*fit
+      + vec2(960.0,540.0);
+
+    // Adaptive silhouette without camera zoom
+
+    vec2 shapeScale = mix(
+      fit/referenceSize,
+      vec2(1.0),
+      smoothstep(0.15,0.83,t)
     );
 
     float cx =
@@ -260,24 +311,35 @@ uniform float uTextVisible;
     float k =
       2.65-0.45*smoothstep(0.4,0.8,t);
 
+    vec2 radius =
+      vec2(uRx,uRy)*shapeScale;
+
     vec2 norm = abs(
-      (p-vec2(cx,cy))/vec2(uRx,uRy)
+      (p-vec2(cx,cy))/radius
     );
 
     float base =
       (1.0-pow(
         pow(norm.x,k)+pow(norm.y,k),
         1.0/k
-      ))*min(uRx,uRy);
+      ))*min(radius.x,radius.y);
 
-    float n = noiseField(p,t);
+    // Preserve rounded organic edges on all screens
+
+    vec2 noiseP = (
+      1.0-abs(
+        mod(p/referenceSize,2.0)-1.0
+      )
+    )*referenceSize;
+
+    float n = noiseField(noiseP,t);
 
     float lock = smoothstep(0.82,1.0,t);
 
     float f =
       mix(base,sdf(p,0.0),lock)+uAmp*n;
 
-    // Detached white droplets.
+    // Detached white droplets
 
     for (int i=0;i<7;i++) {
 
@@ -293,7 +355,7 @@ uniform float uTextVisible;
       }
     }
 
-    // Small blue droplets.
+    // Small blue droplets
 
     for (int i=0;i<40;i++) {
 
@@ -309,7 +371,7 @@ uniform float uTextVisible;
       }
     }
 
-    // The three openings of the final ring.
+    // The three openings of the final ring
 
     float g = smoothstep(0.75,1.0,t);
 
@@ -329,87 +391,69 @@ uniform float uTextVisible;
       f = min(f,-max(q.x,max(q.y,q.z)));
     }
 
-  // Final organic dissolution
-float d = uDissolve;
+    // CLEAN ANTIALIASING
 
-if (d > 0.0) {
-  vec2 screenP = uv * vec2(1920.0, 1080.0);
-  vec2 center = screenP - vec2(960.0, 540.0);
+    float aa = max(fwidth(f)*0.5,0.01);
 
-  float distanceToCenter = length(
-    center * vec2(1.0, 0.9)
-  );
+    float white = smoothstep(-aa,aa,f);
 
-  float radius = mix(-120.0, 1450.0, d);
+    // BACKGROUND COLOUR
 
-  float dissolutionNoise =
-    noiseField(screenP, 1.0 + d * 0.5)
-    * 160.0
-    * sin(PI * d);
+    vec3 backgroundColor = mix(
+      BLUE,
+      vec3(1.0),
+      white
+    );
 
-  float spreading =
-    radius - distanceToCenter + dissolutionNoise;
+    // TEXT CONTRAST BASED ON BACKGROUND
 
-  f = max(f, spreading);
-}
+    vec3 textColor = mix(
+      vec3(1.0),
+      vec3(0.0),
+      white
+    );
 
-// Cleaner antialiasing
-float aa = max(fwidth(f) * 0.5, 0.01);
-float white = smoothstep(-aa, aa, f);
+    float textAlpha = 0.0;
 
-if (d >= 0.999) {
-  white = 1.0;
-}
+    if (uTextVisible > 0.5) {
 
-// Background colour
-vec3 backgroundColor = mix(
-  BLUE,
-  vec3(1.0),
-  white
-);
+      vec2 textUV =
+        (uv-uTextRect.xy)/uTextRect.zw;
 
-// Text contrast based on the background
-vec3 textColor = mix(
-  vec3(1.0),
-  vec3(0.0),
-  white
-);
+      if (
+        textUV.x >= 0.0 &&
+        textUV.x <= 1.0 &&
+        textUV.y >= 0.0 &&
+        textUV.y <= 1.0
+      ) {
 
-float textAlpha = 0.0;
+        vec4 mask = texture2D(
+          uTextMask,
+          textUV
+        );
 
-if (uTextVisible > 0.5) {
-  vec2 textUV = (uv - uTextRect.xy) / uTextRect.zw;
+        textAlpha = mask.a;
 
-  if (
-    textUV.x >= 0.0 &&
-    textUV.x <= 1.0 &&
-    textUV.y >= 0.0 &&
-    textUV.y <= 1.0
-  ) {
-    vec4 mask = texture2D(uTextMask, textUV);
+        float eyebrow = step(
+          0.5,
+          (mask.r-mask.g)/max(mask.r,0.0001)
+        );
 
-textAlpha = mask.a;
+        textColor = mix(
+          textColor,
+          mix(vec3(1.0),BLUE,white),
+          eyebrow
+        );
+      }
+    }
 
-float eyebrow = step(
-  0.5,
-  (mask.r - mask.g) / max(mask.r, 0.0001)
-);
+    vec3 finalColor = mix(
+      backgroundColor,
+      textColor,
+      textAlpha
+    );
 
-textColor = mix(
-  textColor,
-  mix(vec3(1.0), BLUE, white),
-  eyebrow
-);;
-  }
-}
-
-vec3 finalColor = mix(
-  backgroundColor,
-  textColor,
-  textAlpha
-);
-
-gl_FragColor = vec4(finalColor, 1.0);
+    gl_FragColor = vec4(finalColor,1.0);
   }
 `;
 
@@ -443,81 +487,95 @@ if (section && field && copy && window.gsap && window.ScrollTrigger) {
   let scene = null;
   let camera = null;
 
+  // =====================================================
+  // TEXT MASK
+  // =====================================================
+
   const textCanvas = document.createElement("canvas");
   const textContext = textCanvas.getContext("2d");
-  
+
   let textTexture = new THREE.CanvasTexture(textCanvas);
-  
+
   textTexture.flipY = false;
   textTexture.minFilter = THREE.LinearFilter;
   textTexture.magFilter = THREE.LinearFilter;
   textTexture.generateMipmaps = false;
   textTexture.colorSpace = THREE.NoColorSpace;
-  
+
   let textDirty = true;
-  
+
   const TEXT_PADDING = 12;
-  
+
   function buildTextMask() {
+
     const box = copy.getBoundingClientRect();
-  
-    const width = Math.ceil(box.width) + TEXT_PADDING * 2;
-    const height = Math.ceil(box.height) + TEXT_PADDING * 2;
-  
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
-  
+
+    const width =
+      Math.ceil(box.width) + TEXT_PADDING * 2;
+
+    const height =
+      Math.ceil(box.height) + TEXT_PADDING * 2;
+
+    const scale =
+      Math.min(window.devicePixelRatio || 1, 2);
+
     textCanvas.width = Math.ceil(width * scale);
     textCanvas.height = Math.ceil(height * scale);
-  
-    textContext.setTransform(scale, 0, 0, scale, 0, 0);
-    textContext.clearRect(0, 0, width, height);
-  
-    textContext.fillStyle = "#fff";
+
+    textContext.setTransform(scale,0,0,scale,0,0);
+    textContext.clearRect(0,0,width,height);
+
     textContext.textBaseline = "alphabetic";
     textContext.textAlign = "left";
-  
+
     for (const element of copy.children) {
-        textContext.fillStyle =
-  element.classList.contains("casting-eyebrow")
-    ? "#ff0000"
-    : "#ffffff";
+
+      textContext.fillStyle =
+        element.classList.contains("casting-eyebrow")
+          ? "#ff0000"
+          : "#ffffff";
+
       const style = getComputedStyle(element);
-  
+
       textContext.font =
         `${style.fontStyle} ${style.fontWeight} ` +
         `${style.fontSize} ${style.fontFamily}`;
-  
+
       if ("letterSpacing" in textContext) {
+
         textContext.letterSpacing =
           style.letterSpacing === "normal"
             ? "0px"
             : style.letterSpacing;
       }
-  
+
       const walker = document.createTreeWalker(
         element,
         NodeFilter.SHOW_TEXT
       );
-  
+
       const lines = [];
       let node;
-  
+
       while ((node = walker.nextNode())) {
+
         const range = document.createRange();
-  
-        for (let i = 0; i < node.length; i++) {
-          range.setStart(node, i);
-          range.setEnd(node, i + 1);
-  
+
+        for (let i=0; i<node.length; i++) {
+
+          range.setStart(node,i);
+          range.setEnd(node,i+1);
+
           const rect = range.getBoundingClientRect();
-  
+
           if (!rect.width || !rect.height) continue;
-  
+
           let line = lines.find(
-            item => Math.abs(item.top - rect.top) < 2
+            item => Math.abs(item.top-rect.top)<2
           );
-  
+
           if (!line) {
+
             line = {
               text: "",
               top: rect.top,
@@ -525,64 +583,69 @@ if (section && field && copy && window.gsap && window.ScrollTrigger) {
               left: rect.left,
               right: rect.right
             };
-  
+
             lines.push(line);
           }
-  
+
           line.text += node.textContent[i];
-          line.left = Math.min(line.left, rect.left);
-          line.right = Math.max(line.right, rect.right);
+
+          line.left = Math.min(line.left,rect.left);
+          line.right = Math.max(line.right,rect.right);
         }
       }
-  
+
       for (const line of lines) {
-        let content = line.text.trim().replace(/\s+/g, " ");
-  
+
+        let content =
+          line.text.trim().replace(/\s+/g," ");
+
         if (!content) continue;
-  
+
         if (style.textTransform === "uppercase") {
           content = content.toUpperCase();
         }
-  
+
         const metrics = textContext.measureText(content);
         const fontSize = parseFloat(style.fontSize);
-  
+
         const ascent =
-          metrics.fontBoundingBoxAscent ?? fontSize * 0.8;
-  
+          metrics.fontBoundingBoxAscent ?? fontSize*0.8;
+
         const descent =
-          metrics.fontBoundingBoxDescent ?? fontSize * 0.2;
-  
-        const x = line.left - box.left + TEXT_PADDING;
-  
+          metrics.fontBoundingBoxDescent ?? fontSize*0.2;
+
+        const x =
+          line.left-box.left+TEXT_PADDING;
+
         const y =
-          (line.top + line.bottom) / 2 -
+          (line.top+line.bottom)/2 -
           box.top +
-          (ascent - descent) / 2 +
+          (ascent-descent)/2 +
           TEXT_PADDING;
-  
+
         textContext.fillText(
           content,
           x,
           y,
-          line.right - line.left
+          line.right-line.left
         );
       }
     }
-  
+
     textTexture.dispose();
 
-textTexture = new THREE.CanvasTexture(textCanvas);
+    textTexture = new THREE.CanvasTexture(textCanvas);
 
-textTexture.flipY = false;
-textTexture.minFilter = THREE.LinearFilter;
-textTexture.magFilter = THREE.LinearFilter;
-textTexture.generateMipmaps = false;
-textTexture.colorSpace = THREE.NoColorSpace;
+    textTexture.flipY = false;
+    textTexture.minFilter = THREE.LinearFilter;
+    textTexture.magFilter = THREE.LinearFilter;
+    textTexture.generateMipmaps = false;
+    textTexture.colorSpace = THREE.NoColorSpace;
 
-material.uniforms.uTextMask.value = textTexture;
+    material.uniforms.uTextMask.value = textTexture;
 
-textTexture.needsUpdate = true;
+    textTexture.needsUpdate = true;
+
     textDirty = false;
   }
 
@@ -590,7 +653,6 @@ textTexture.needsUpdate = true;
   let failed = false;
 
   let progress = 0;
-  let rendered = -1;
   let renderedW = 0;
   let renderedH = 0;
 
@@ -599,7 +661,7 @@ textTexture.needsUpdate = true;
     import.meta.url
   ).href;
 
-  // Static fallback if WebGL is unavailable.
+  // STATIC FALLBACK
 
   function fallback() {
 
@@ -618,7 +680,9 @@ textTexture.needsUpdate = true;
     field.style.backgroundRepeat = "no-repeat";
   }
 
+  // =====================================================
   // UPDATE LIQUID PARAMETERS
+  // =====================================================
 
   function updateUniforms(t) {
 
@@ -629,7 +693,7 @@ textTexture.needsUpdate = true;
     u.uRx.value = curve(t,RX);
 
     u.uRy.value =
-      curve(t,RY) + 145*smooth(.75,1,t);
+      curve(t,RY)+145*smooth(.75,1,t);
 
     u.uAmp.value = curve(t,AMP);
 
@@ -685,96 +749,99 @@ textTexture.needsUpdate = true;
     u.uIslands.value.set(whiteDrops);
   }
 
+  // =====================================================
+  // RENDER
+  // =====================================================
+
   function render(force = false) {
 
     if (reduced || failed) {
+
       copy.classList.remove("is-mask-active");
+
       fallback();
-  
-      if (dissolve >= 0.999) {
-        field.style.backgroundColor = "#fff";
-        field.style.backgroundImage = "none";
-      }
-  
+
       return;
     }
-  
+
     if (!ready) return;
-  
+
     const w = field.clientWidth;
     const h = field.clientHeight;
-  
+
     if (!w || !h) return;
-  
+
+    // Dynamic resolution and aspect ratio
+
     if (w !== renderedW || h !== renderedH) {
-  
+
       renderer.setPixelRatio(
         Math.min(
           window.devicePixelRatio || 1,
           2,
-          2560 / w,
-          1440 / h
+          2560/w,
+          1440/h
         )
       );
-  
-      renderer.setSize(w, h, false);
-  
-      material.uniforms.uAspect.value = w / h;
-  
+
+      renderer.setSize(w,h,false);
+
+      material.uniforms.uAspect.value = w/h;
+
       renderedW = w;
       renderedH = h;
-  
+
       textDirty = true;
     }
-  
+
     updateUniforms(progress);
-  
+
     const u = material.uniforms;
-  
-    u.uDissolve.value = dissolve;
-  
+
     if (progress > 0.00001) {
-  
+
       if (textDirty) {
         buildTextMask();
       }
-  
+
       const fieldRect = field.getBoundingClientRect();
       const copyRect = copy.getBoundingClientRect();
-  
+
       u.uTextRect.value.set(
-        (copyRect.left - fieldRect.left - TEXT_PADDING) / w,
-        (copyRect.top - fieldRect.top - TEXT_PADDING) / h,
-        (Math.ceil(copyRect.width) + TEXT_PADDING * 2) / w,
-        (Math.ceil(copyRect.height) + TEXT_PADDING * 2) / h
+        (copyRect.left-fieldRect.left-TEXT_PADDING)/w,
+        (copyRect.top-fieldRect.top-TEXT_PADDING)/h,
+        (Math.ceil(copyRect.width)+TEXT_PADDING*2)/w,
+        (Math.ceil(copyRect.height)+TEXT_PADDING*2)/h
       );
-  
+
       u.uTextVisible.value = 1;
-  
+
     } else {
-  
+
       u.uTextVisible.value = 0;
-  
     }
-  
-    renderer.render(scene, camera);
-  
+
+    renderer.render(scene,camera);
+
     copy.classList.toggle(
       "is-mask-active",
       progress > 0.00001
     );
-  
-    rendered = progress;
   }
-  
+
   if (document.fonts) {
+
     document.fonts.ready.then(() => {
+
       textDirty = true;
+
       render(true);
     });
   }
 
+  // =====================================================
   // INITIALIZE THREE.JS
+  // =====================================================
 
   async function init() {
 
@@ -827,10 +894,13 @@ textTexture.needsUpdate = true;
 
           uProgress: { value: 0 },
 
-          uDissolve: { value: 0 },
-uTextMask: { value: textTexture },
-uTextRect: { value: new THREE.Vector4(0, 0, 1, 1) },
-uTextVisible: { value: 0 },
+          uTextMask: { value: textTexture },
+
+          uTextRect: {
+            value: new THREE.Vector4(0,0,1,1)
+          },
+
+          uTextVisible: { value: 0 },
 
           uAspect: { value: 1.7778 },
 
@@ -899,7 +969,9 @@ uTextVisible: { value: 0 },
     }
   }
 
+  // =====================================================
   // REDUCED MOTION
+  // =====================================================
 
   if (reduced) {
 
@@ -937,32 +1009,47 @@ uTextVisible: { value: 0 },
       }
     );
 
-    // SCROLL CONTROL
+    // =====================================================
+    // SCROLL CONTROL — FORWARD AND REVERSE
+    // =====================================================
 
     function update(self) {
 
-  progress = clamp(self.progress / END);
+      // Transformation from white screen to ring
 
-  dissolve = clamp(
-    (self.progress - DISSOLVE_START) /
-    (1 - DISSOLVE_START)
-  );
+      const forward = clamp(
+        self.progress / END
+      );
 
-  const exit = clamp(
-    (self.progress - END) / (1 - END)
-  );
+      // Reverse the same transformation
 
-  const offset =
-    exit * field.clientHeight * 0.85;
+      const reverse = clamp(
+        (self.progress-DISSOLVE_START) /
+        (1-DISSOLVE_START)
+      );
 
-  copy.style.transform =
-    `translate(-50%, -50%)
-     translateY(${-offset}px)`;
+      progress = Math.min(
+        forward,
+        1-reverse
+      );
 
-  copy.style.textShadow = "none";
+      // Independent text movement
 
-  render();
-}
+      const exit = clamp(
+        (self.progress-END)/(1-END)
+      );
+
+      const offset =
+        exit * field.clientHeight * 0.85;
+
+      copy.style.transform =
+        `translate(-50%, -50%)
+         translateY(${-offset}px)`;
+
+      copy.style.textShadow = "none";
+
+      render();
+    }
 
     ScrollTrigger.create({
 
@@ -977,7 +1064,7 @@ uTextVisible: { value: 0 },
       onRefresh: update
     });
 
-    // Load the shader only when approaching chapter 05.
+    // Load the shader only when approaching chapter 05
 
     if ("IntersectionObserver" in window) {
 
@@ -1007,7 +1094,9 @@ uTextVisible: { value: 0 },
       init();
     }
 
+    // =====================================================
     // RESPONSIVE
+    // =====================================================
 
     if ("ResizeObserver" in window) {
 
