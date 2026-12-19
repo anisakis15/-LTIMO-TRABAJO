@@ -133,34 +133,32 @@
 /* ---------- REDUCED MOTION ---------- */
 
 @layer motion {
-  @media (prefers-reduced-motion: reduce) {
-    .fig {
+    html.reduced-motion .fig {
       animation: none;
     }
 
-    .intro__stage {
+    html.reduced-motion .intro__stage {
       height: auto;
       min-height: 100svh;
       overflow: visible;
       padding-bottom: 4rem;
     }
 
-    .intro__track {
+    html.reduced-motion .intro__track {
       width: 100%;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
     }
 
-    .fig {
+    html.reduced-motion .fig {
       scroll-snap-align: start;
     }
 
-    .fig:focus-visible,
-    .intro__track:focus-visible {
+    html.reduced-motion .fig:focus-visible,
+    html.reduced-motion .intro__track:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: 2px;
     }
-  }
 }
 
 /* =========================================================
@@ -179,17 +177,17 @@
     color: #111;
     overflow: hidden;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 100px 12px 50px;
+    justify-content: flex-start;
+    padding: calc(var(--header-height) + 36px) 12px 24px;
   }
 
+  /* the text stays in the normal flow at the top, so the wax
+     shape below can never cover it */
   .wax-section__content {
-    position: absolute;
+    position: relative;
     z-index: 3;
-    top: 14%;
-    left: 50%;
-    transform: translateX(-50%);
     width: 90%;
     text-align: center;
     pointer-events: none;
@@ -221,8 +219,10 @@
   .wax-interaction {
     position: relative;
     width: 100%;
-    height: 55svh;
-    margin-top: 130px;
+    flex: 1;
+    min-height: 320px;
+    max-height: 95vw;
+    margin-top: 24px;
     cursor: crosshair;
     touch-action: pan-y;
   }
@@ -327,14 +327,14 @@
   .site-nav a:hover,
   .site-nav a:focus-visible,
   .site-nav a.is-active {
-    color: #292f87;
+    color: #0D29C5;
   }
 
   .site-nav a:focus-visible,
   .site-logo:focus-visible,
   .menu-toggle:focus-visible,
   .mobile-menu__link:focus-visible {
-    outline: 1px solid #292f87;
+    outline: 1px solid #0D29C5;
     outline-offset: 4px;
   }
 
@@ -346,7 +346,7 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #292f87;
+    background: #0D29C5;
     transform: translateX(-50%);
   }
 
@@ -395,7 +395,7 @@
   /* only devices with a real mouse, so it doesn't stay blue after a tap */
   @media (hover: hover) {
     .menu-toggle:hover {
-      color: #292f87;
+      color: #0D29C5;
     }
   }
 
@@ -457,7 +457,7 @@
     width: 14px;
     font-family: "Times New Roman", Georgia, serif;
     font-size: 11px;
-    color: #292f87;
+    color: #0D29C5;
     opacity: 0.6;
   }
 
@@ -466,7 +466,7 @@
   .mobile-menu__link:focus-visible,
   .mobile-menu__link.is-active,
   .mobile-menu__link.is-pressed {
-    color: #292f87;
+    color: #0D29C5;
   }
 
   .mobile-menu__link.is-pressed .mobile-menu__number {
@@ -479,7 +479,7 @@
   }
 
   .mobile-menu.has-pressed .mobile-menu__link.is-pressed {
-    color: #292f87;
+    color: #0D29C5;
   }
 
   /* dark layer over the web so the menu stands out */
@@ -528,7 +528,7 @@
 
   .stone-eyebrow {
     margin: 0 0 17px;
-    color: #292f87;
+    color: #0D29C5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -610,7 +610,7 @@
   }
 
   .gem:focus-visible {
-    outline: 1px solid #292f87;
+    outline: 1px solid #0D29C5;
     outline-offset: 7px;
     border-radius: 50%;
   }
@@ -632,8 +632,9 @@
     align-items: center;
     justify-content: center;
     gap: 22px;
-    /* extra top padding so the group sits centred in the space under the menu */
-    padding: var(--header-height) 20px 0;
+    /* extra top padding so the group sits centred in the space under the menu,
+       and bottom padding so the material name is not stuck to the bottom edge */
+    padding: var(--header-height) 20px clamp(36px, 7svh, 72px);
     overflow: hidden;
     background: #fff;
   }
@@ -645,7 +646,7 @@
 
   .setting-eyebrow {
     margin: 0 0 17px;
-    color: #292f87;
+    color: #0D29C5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -667,14 +668,14 @@
 
   .ring-morph__svg {
     display: block;
-    width: min(80vw, 42svh);
+    width: min(80vw, 36svh);
     height: auto;
     overflow: visible;
   }
 
   .ring-line {
     fill: none;
-    stroke: #171717;
+    stroke: #0d29c5;
     stroke-width: 1.5px;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -718,7 +719,7 @@
 
   .catalog-eyebrow {
     margin: 0 0 17px;
-    color: #292f87;
+    color: #0D29C5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -733,7 +734,7 @@
   }
 
   .catalog-card__link:focus-visible {
-    outline: 2px solid #292f87;
+    outline: 2px solid #0D29C5;
     outline-offset: 4px;
   }
 
@@ -842,11 +843,10 @@
 
   @media (min-width: 768px) {
     .wax-section {
-      padding: 130px 20px 70px;
+      padding: calc(var(--header-height) + clamp(24px, 6vh, 64px)) 20px 28px;
     }
 
     .wax-section__content {
-      top: clamp(125px, 15vh, 190px);
       width: min(90%, 650px);
     }
 
@@ -860,8 +860,9 @@
 
     .wax-interaction {
       width: min(90vw, 680px);
-      height: min(76svh, 700px);
-      margin-top: 100px;
+      flex: 1;
+      min-height: 0;
+      margin-top: 20px;
     }
 
     .wax-hint {
@@ -930,7 +931,7 @@
     }
 
     .ring-morph__svg {
-      width: min(50vw, 40svh, 440px);
+      width: min(50vw, 36svh, 440px);
     }
 
     .catalog-stage {
@@ -982,7 +983,7 @@
     }
 
     .ring-morph__svg {
-      width: min(38vw, 46svh, 440px);
+      width: min(38vw, 38svh, 440px);
     }
 
     .catalog-track {
@@ -999,42 +1000,40 @@
 /* ---------- REDUCED MOTION ---------- */
 /* Outside the layers so it wins over everything above */
 
-@media (prefers-reduced-motion: reduce) {
-  .site-nav a,
-  .mobile-menu__link,
-  .menu-toggle__line {
+  html.reduced-motion .site-nav a,
+  html.reduced-motion .mobile-menu__link,
+  html.reduced-motion .menu-toggle__line {
     transition: none;
   }
 
-  .mobile-menu,
-  .mobile-menu.is-open,
-  .menu-backdrop,
-  .menu-backdrop.is-open {
+  html.reduced-motion .mobile-menu,
+  html.reduced-motion .mobile-menu.is-open,
+  html.reduced-motion .menu-backdrop,
+  html.reduced-motion .menu-backdrop.is-open {
     transition: none;
   }
 
-  .gem {
+  html.reduced-motion .gem {
     opacity: 1;
     transform: none !important;
   }
 
-  .wax-section {
+  html.reduced-motion .wax-section {
     scroll-behavior: auto;
   }
 
-  [data-reveal] {
+  html.reduced-motion [data-reveal] {
     will-change: auto;
   }
 
-  .setting-stage {
+  html.reduced-motion .setting-stage {
     height: auto;
     min-height: 100svh;
   }
 
-  .catalog-card__img {
+  html.reduced-motion .catalog-card__img {
     transition: none;
   }
-}
 
 /* =========================================================
    FINAL PIECE — 3D RING
@@ -1081,7 +1080,7 @@
 
   .piece-eyebrow {
     margin: 0 0 18px;
-    color: #292f87;
+    color: #0D29C5;
     font-family: Georgia, serif;
     font-size: 10px;
     letter-spacing: 0.19em;
@@ -1201,7 +1200,7 @@
   /* DRAG HINT BELOW THE RING */
   .piece-hint {
     position: absolute;
-    top: calc(50% + min(27svh, 250px) + 35px);
+    top: calc(50% + min(24svh, 220px) + 28px);
     left: 0;
     width: 100%;
     margin: 0;
@@ -1217,7 +1216,7 @@
     }
 
     .piece-hint {
-      top: calc(50% + 22svh + 28px);
+      top: calc(50% + 22svh + 20px);
     }
   }
 
@@ -1241,14 +1240,16 @@
       font-size: 13px;
     }
 
+    /* smaller on mobile so the centred ring doesn't cover the title */
     .piece-model-wrap {
-      top: 66%;
-      width: 110vw;
-      height: 58svh;
+      top: 50%;
+      width: 100vw;
+      height: 36svh;
     }
 
     .piece-hint {
-      bottom: 5%;
+      top: calc(50% + 23svh + 16px);
+      bottom: auto;
       font-size: 9px;
     }
   }
@@ -1256,16 +1257,14 @@
 
 /* ---------- REDUCED MOTION ---------- */
 
-@media (prefers-reduced-motion: reduce) {
-  .loader-ring {
+  html.reduced-motion .loader-ring {
     animation: none;
   }
 
-  .ring-loader,
-  .piece-hint {
+  html.reduced-motion .ring-loader,
+  html.reduced-motion .piece-hint {
     transition: none;
   }
-}
 
 /* =========================================================
    CHAPTER TITLES
@@ -1279,7 +1278,7 @@
 .setting-eyebrow,
 .piece-eyebrow,
 .catalog-eyebrow {
-  color: #232a73;
+  color: #0D29C5;
   font-family: "Times New Roman", Times, serif;
   font-size: 11px;
   font-weight: 400;
@@ -1387,11 +1386,11 @@
   }
 
   .piece-model-wrap {
-    top: 55%;
+    top: 50%;
   }
 
   .piece-hint {
-    top: calc(55% + min(27svh, 250px) + 35px);
+    top: calc(50% + min(24svh, 220px) + 28px);
   }
 }
 
@@ -1402,7 +1401,7 @@
 .casting-section {
   position: relative;
   width: 100%;
-  height: calc(100svh + 2200px);
+  height: calc(100svh + 2800px);
   background: #fff;
   isolation: isolate;
 }
@@ -1418,26 +1417,18 @@
 
 .casting-particles {
   position: absolute;
-  inset: var(--header-height) 0 0;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
 }
 
-.metal-particle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  opacity: 0;
-  user-select: none;
-  pointer-events: none;
-  will-change: transform;
+.casting-liquid-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* Same composition as the stone chapter */
 
 .casting-copy {
   position: absolute;
@@ -1453,7 +1444,7 @@
 
 .casting-eyebrow {
   margin: 0 0 16px;
-  color: #232a73;
+  color: #0D29C5;
   font-family: "Times New Roman", Times, serif;
   font-size: 11px;
   font-weight: 400;
@@ -1498,19 +1489,28 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .casting-section {
+  html.reduced-motion .casting-section {
     height: auto;
   }
 
-  .casting-stage {
+  html.reduced-motion .casting-stage {
     position: relative;
   }
 
-  .metal-particle {
-    will-change: auto;
-  }
+  .casting-copy,
+.casting-copy * {
+  color: #000;
+  text-shadow: none !important;
 }
+
+.casting-copy.is-mask-active {
+  opacity: 0 !important;
+}
+
+.casting-copy .casting-eyebrow {
+  color: #0D29C5;
+}
+
 /* ==============================
    06. THE FINAL TOUCH
    Wax model (before) vs finished silver piece (after).
@@ -1548,8 +1548,9 @@
   }
 
   .finish-eyebrow {
-    margin: 0 0 14px;
-    color: #232a73;
+
+    margin: 0 0 16px;
+    color: #0D29C5;
     font-family: "Times New Roman", Times, serif;
     font-size: 11px;
     font-weight: 400;
@@ -1652,7 +1653,7 @@
   }
 
   .finish-handle:focus-visible {
-    outline: 2px solid #232a73;
+    outline: 2px solid #0D29C5;
   }
 
   .finish-labels {
@@ -1715,5 +1716,212 @@
       --free-height: calc(100svh - var(--header-height, 72px) - 80px);
       width: min(52vw, 760px, max(260px, calc(var(--free-height) * 1.4925)));
     }
+  }
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.site-footer {
+  position: relative;
+  z-index: 30;
+  padding: 64px 23px 32px;
+  background: #fff;
+  color: #171717;
+  border-top: 1px solid #ededed;
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.site-footer__label {
+  margin: 0 0 18px;
+  color: #0d29c5;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.site-footer__chapters ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: #171717;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.site-footer__chapters a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.site-footer__chapters span {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11px;
+  color: #0d29c5;
+  opacity: 0.7;
+}
+
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: #0d29c5;
+}
+
+.site-footer a:focus-visible,
+.motion-toggle:focus-visible {
+  outline: 1px solid #0d29c5;
+  outline-offset: 4px;
+}
+
+.site-footer__socials ul {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__socials a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e2e2e2;
+  border-radius: 50%;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.site-footer__socials a:hover,
+.site-footer__socials a:focus-visible {
+  border-color: #0d29c5;
+}
+
+.site-footer__socials svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1200px;
+  margin: 48px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid #ededed;
+}
+
+.site-footer__brand {
+  margin: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #777;
+}
+
+/* ---------- ANIMATIONS ON / OFF BUTTON ---------- */
+
+.motion-toggle {
+  padding: 9px 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 999px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.motion-toggle:hover {
+  color: #0d29c5;
+  border-color: #0d29c5;
+}
+
+@media (min-width: 768px) {
+  .site-footer {
+    padding: 80px clamp(28px, 5.8vw, 88px) 36px;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+
+  .site-footer__chapters ol {
+    grid-template-columns: repeat(4, auto);
+    gap: 12px 48px;
+  }
+}
+
+/* When animations are off, nothing moves or fades */
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* With animations off the final piece is a simple vertical layout:
+   text on top, ring below it, so the ring doesn't cover the text */
+
+html.reduced-motion .piece-stage {
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: calc(var(--header-height) + 32px) 20px 40px;
+}
+
+html.reduced-motion .piece-copy,
+html.reduced-motion .piece-model-wrap,
+html.reduced-motion .piece-hint {
+  position: relative;
+  top: auto;
+  left: auto;
+  bottom: auto;
+  transform: none !important;
+}
+
+html.reduced-motion .piece-model-wrap {
+  width: min(80vw, 520px);
+  height: min(46svh, 400px);
+}
+
+html.reduced-motion .piece-hint {
+  width: auto;
+}
+
+@media (max-height: 760px) {
+  html.reduced-motion .piece-model-wrap {
+    height: 34svh;
   }
 }
