@@ -1,7 +1,7 @@
 // ==========================================
 // 06. THE FINAL TOUCH
 // Raw casting -> finished piece
-// The section is pinned and the scroll (scrub) moves the divider.
+// The stage stays stuck (sticky) and the scroll (scrub) moves the divider.
 // The divider can also be dragged or moved with the arrow keys.
 // ==========================================
 
@@ -28,7 +28,9 @@
     handle.setAttribute("aria-valuenow", String(Math.round(100 - cut)));
   }
 
-  /* ---------- Scroll: pin + scrub ---------- */
+  /* ---------- Scroll: sticky stage + scrub ---------- */
+  // No pin: the CSS keeps the stage stuck (position: sticky), so this
+  // section does not move the other triggers and nothing has to be sorted.
 
   const mm = gsap.matchMedia();
 
@@ -42,21 +44,15 @@
       scrollTrigger: {
         trigger: section,
         start: "top top",
-        end: "+=120%",
-        pin: true,
+        end: "bottom bottom",
         scrub: 1,
         invalidateOnRefresh: true,
       },
     });
-
-    // This pin adds space to the page, so the triggers below
-    // (piece, catalog) have to be measured again in page order
-    ScrollTrigger.sort();
-    ScrollTrigger.refresh();
   });
 
-  // Reduced motion: no pin and no scroll animation,
-  // the divider starts in the middle and moves only by hand
+  // Reduced motion: no scroll animation, the divider starts in the
+  // middle and moves only by hand
   mm.add("(prefers-reduced-motion: reduce)", () => {
     setCut(50);
   });
