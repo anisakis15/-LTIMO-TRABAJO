@@ -133,32 +133,32 @@
 /* ---------- REDUCED MOTION ---------- */
 
 @layer motion {
-    html.reduced-motion .fig {
-      animation: none;
-    }
+  html.reduced-motion .fig {
+    animation: none;
+  }
 
-    html.reduced-motion .intro__stage {
-      height: auto;
-      min-height: 100svh;
-      overflow: visible;
-      padding-bottom: 4rem;
-    }
+  html.reduced-motion .intro__stage {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    padding-bottom: 4rem;
+  }
 
-    html.reduced-motion .intro__track {
-      width: 100%;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-    }
+  html.reduced-motion .intro__track {
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
 
-    html.reduced-motion .fig {
-      scroll-snap-align: start;
-    }
+  html.reduced-motion .fig {
+    scroll-snap-align: start;
+  }
 
-    html.reduced-motion .fig:focus-visible,
-    html.reduced-motion .intro__track:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
-    }
+  html.reduced-motion .fig:focus-visible,
+  html.reduced-motion .intro__track:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
 /* =========================================================
@@ -327,14 +327,14 @@
   .site-nav a:hover,
   .site-nav a:focus-visible,
   .site-nav a.is-active {
-    color: #0D29C5;
+    color: #0d29c5;
   }
 
   .site-nav a:focus-visible,
   .site-logo:focus-visible,
   .menu-toggle:focus-visible,
   .mobile-menu__link:focus-visible {
-    outline: 1px solid #0D29C5;
+    outline: 1px solid #0d29c5;
     outline-offset: 4px;
   }
 
@@ -346,7 +346,7 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #0D29C5;
+    background: #0d29c5;
     transform: translateX(-50%);
   }
 
@@ -395,7 +395,7 @@
   /* only devices with a real mouse, so it doesn't stay blue after a tap */
   @media (hover: hover) {
     .menu-toggle:hover {
-      color: #0D29C5;
+      color: #0d29c5;
     }
   }
 
@@ -457,7 +457,7 @@
     width: 14px;
     font-family: "Times New Roman", Georgia, serif;
     font-size: 11px;
-    color: #0D29C5;
+    color: #0d29c5;
     opacity: 0.6;
   }
 
@@ -466,7 +466,7 @@
   .mobile-menu__link:focus-visible,
   .mobile-menu__link.is-active,
   .mobile-menu__link.is-pressed {
-    color: #0D29C5;
+    color: #0d29c5;
   }
 
   .mobile-menu__link.is-pressed .mobile-menu__number {
@@ -479,7 +479,7 @@
   }
 
   .mobile-menu.has-pressed .mobile-menu__link.is-pressed {
-    color: #0D29C5;
+    color: #0d29c5;
   }
 
   /* dark layer over the web so the menu stands out */
@@ -528,7 +528,7 @@
 
   .stone-eyebrow {
     margin: 0 0 17px;
-    color: #0D29C5;
+    color: #0d29c5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -610,7 +610,7 @@
   }
 
   .gem:focus-visible {
-    outline: 1px solid #0D29C5;
+    outline: 1px solid #0d29c5;
     outline-offset: 7px;
     border-radius: 50%;
   }
@@ -646,7 +646,7 @@
 
   .setting-eyebrow {
     margin: 0 0 17px;
-    color: #0D29C5;
+    color: #0d29c5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -719,7 +719,7 @@
 
   .catalog-eyebrow {
     margin: 0 0 17px;
-    color: #0D29C5;
+    color: #0d29c5;
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -734,7 +734,7 @@
   }
 
   .catalog-card__link:focus-visible {
-    outline: 2px solid #0D29C5;
+    outline: 2px solid #0d29c5;
     outline-offset: 4px;
   }
 
@@ -1000,40 +1000,40 @@
 /* ---------- REDUCED MOTION ---------- */
 /* Outside the layers so it wins over everything above */
 
-  html.reduced-motion .site-nav a,
-  html.reduced-motion .mobile-menu__link,
-  html.reduced-motion .menu-toggle__line {
-    transition: none;
-  }
+html.reduced-motion .site-nav a,
+html.reduced-motion .mobile-menu__link,
+html.reduced-motion .menu-toggle__line {
+  transition: none;
+}
 
-  html.reduced-motion .mobile-menu,
-  html.reduced-motion .mobile-menu.is-open,
-  html.reduced-motion .menu-backdrop,
-  html.reduced-motion .menu-backdrop.is-open {
-    transition: none;
-  }
+html.reduced-motion .mobile-menu,
+html.reduced-motion .mobile-menu.is-open,
+html.reduced-motion .menu-backdrop,
+html.reduced-motion .menu-backdrop.is-open {
+  transition: none;
+}
 
-  html.reduced-motion .gem {
-    opacity: 1;
-    transform: none !important;
-  }
+html.reduced-motion .gem {
+  opacity: 1;
+  transform: none !important;
+}
 
-  html.reduced-motion .wax-section {
-    scroll-behavior: auto;
-  }
+html.reduced-motion .wax-section {
+  scroll-behavior: auto;
+}
 
-  html.reduced-motion [data-reveal] {
-    will-change: auto;
-  }
+html.reduced-motion [data-reveal] {
+  will-change: auto;
+}
 
-  html.reduced-motion .setting-stage {
-    height: auto;
-    min-height: 100svh;
-  }
+html.reduced-motion .setting-stage {
+  height: auto;
+  min-height: 100svh;
+}
 
-  html.reduced-motion .catalog-card__img {
-    transition: none;
-  }
+html.reduced-motion .catalog-card__img {
+  transition: none;
+}
 
 /* =========================================================
    FINAL PIECE — 3D RING
@@ -1080,7 +1080,7 @@
 
   .piece-eyebrow {
     margin: 0 0 18px;
-    color: #0D29C5;
+    color: #0d29c5;
     font-family: Georgia, serif;
     font-size: 10px;
     letter-spacing: 0.19em;
@@ -1257,14 +1257,14 @@
 
 /* ---------- REDUCED MOTION ---------- */
 
-  html.reduced-motion .loader-ring {
-    animation: none;
-  }
+html.reduced-motion .loader-ring {
+  animation: none;
+}
 
-  html.reduced-motion .ring-loader,
-  html.reduced-motion .piece-hint {
-    transition: none;
-  }
+html.reduced-motion .ring-loader,
+html.reduced-motion .piece-hint {
+  transition: none;
+}
 
 /* =========================================================
    CHAPTER TITLES
@@ -1278,7 +1278,7 @@
 .setting-eyebrow,
 .piece-eyebrow,
 .catalog-eyebrow {
-  color: #0D29C5;
+  color: #0d29c5;
   font-family: "Times New Roman", Times, serif;
   font-size: 11px;
   font-weight: 400;
@@ -1429,7 +1429,6 @@
   height: 100%;
 }
 
-
 .casting-copy {
   position: absolute;
   z-index: 5;
@@ -1444,7 +1443,7 @@
 
 .casting-eyebrow {
   margin: 0 0 16px;
-  color: #0D29C5;
+  color: #0d29c5;
   font-family: "Times New Roman", Times, serif;
   font-size: 11px;
   font-weight: 400;
@@ -1489,15 +1488,15 @@
   }
 }
 
-  html.reduced-motion .casting-section {
-    height: auto;
-  }
+html.reduced-motion .casting-section {
+  height: auto;
+}
 
-  html.reduced-motion .casting-stage {
-    position: relative;
-  }
+html.reduced-motion .casting-stage {
+  position: relative;
+}
 
-  .casting-copy,
+.casting-copy,
 .casting-copy * {
   color: #000;
   text-shadow: none !important;
@@ -1508,7 +1507,7 @@
 }
 
 .casting-copy .casting-eyebrow {
-  color: #0D29C5;
+  color: #0d29c5;
 }
 
 /* ==============================
@@ -1521,16 +1520,21 @@
   .finish-section {
     position: relative;
     width: 100%;
+    height: calc(100svh + 120svh);
     background: #fff;
     color: #171717;
   }
 
+  html.reduced-motion .finish-section {
+    height: auto;
+  }
   /* Mobile first: copy on top, image below.
      The image width also depends on the screen height,
      so everything fits in one screen while the section is pinned. */
 
   .finish-stage {
-    position: relative;
+    position: sticky;
+    top: 0;
     width: 100%;
     min-height: 100svh;
     padding: calc(var(--header-height, 72px) + 16px) 20px 24px;
@@ -1548,9 +1552,8 @@
   }
 
   .finish-eyebrow {
-
     margin: 0 0 16px;
-    color: #0D29C5;
+    color: #0d29c5;
     font-family: "Times New Roman", Times, serif;
     font-size: 11px;
     font-weight: 400;
@@ -1608,6 +1611,9 @@
   .finish-after {
     clip-path: inset(0 0 0 50%);
   }
+  html.reduced-motion .finish-stage {
+    position: relative;
+  }
 
   .finish-handle {
     position: absolute;
@@ -1653,7 +1659,7 @@
   }
 
   .finish-handle:focus-visible {
-    outline: 2px solid #0D29C5;
+    outline: 2px solid #0d29c5;
   }
 
   .finish-labels {
