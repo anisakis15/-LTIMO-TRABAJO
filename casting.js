@@ -503,6 +503,7 @@ if (section && field && copy && window.gsap && window.ScrollTrigger) {
   textTexture.colorSpace = THREE.NoColorSpace;
 
   let textDirty = true;
+  let textEntrance = null;
 
   const TEXT_PADDING = 12;
 
@@ -800,6 +801,13 @@ if (section && field && copy && window.gsap && window.ScrollTrigger) {
 
     if (progress > 0.00001) {
 
+      // Finish the text entrance before building its mask.
+
+      if (textEntrance && textEntrance.totalProgress() < 1) {
+        textEntrance.totalProgress(1);
+        textDirty = true;
+      }
+
       if (textDirty) {
         buildTextMask();
       }
@@ -983,28 +991,35 @@ if (section && field && copy && window.gsap && window.ScrollTrigger) {
 
   } else {
 
-    // TEXT ENTRANCE
+    // =====================================================
+    // TEXT ENTRANCE — SAME ANIMATION AS WAX
+    // =====================================================
 
-    gsap.fromTo(
+    textEntrance = gsap.fromTo(
 
       copy.children,
 
       {
-        y: 180,
-        autoAlpha: 1
+        y: 38,
+        autoAlpha: 0,
+        filter: "blur(4px)"
       },
 
       {
         y: 0,
         autoAlpha: 1,
-        ease: "none",
+        filter: "blur(0px)",
+
+        duration: 0.9,
+        stagger: 0.12,
+        ease: "power3.out",
 
         scrollTrigger: {
 
           trigger: section,
-          start: "top bottom",
-          end: "top top",
-          scrub: true
+          start: "top 50%",
+          toggleActions: "play none none reverse"
+
         }
       }
     );

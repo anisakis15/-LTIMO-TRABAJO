@@ -173,8 +173,8 @@
   .wax-section {
     position: relative;
     min-height: 100svh;
-    background: #fff;
-    color: #111;
+    background: var(--color-blanco);
+    color: var(--color-negro);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -318,7 +318,7 @@
 
   .site-nav a {
     position: relative;
-    color: #171717;
+    color: var(--color-negro);
     text-decoration: none;
     font-size: 13px;
     line-height: 1;
@@ -328,14 +328,14 @@
   .site-nav a:hover,
   .site-nav a:focus-visible,
   .site-nav a.is-active {
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
   }
 
   .site-nav a:focus-visible,
   .site-logo:focus-visible,
   .menu-toggle:focus-visible,
   .mobile-menu__link:focus-visible {
-    outline: 1px solid #0d29c5;
+    outline: 1px solid var(--color-azul-simuero);
     outline-offset: 4px;
   }
 
@@ -347,7 +347,7 @@
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #0d29c5;
+    background: var(--color-azul-simuero);
     transform: translateX(-50%);
   }
 
@@ -382,7 +382,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: #171717;
+    color: var(--color-negro);
     cursor: pointer;
   }
 
@@ -399,7 +399,7 @@
   /* only devices with a real mouse, so it doesn't stay blue after a tap */
   @media (hover: hover) {
     .menu-toggle:hover {
-      color: #0d29c5;
+      color: var(--color-azul-simuero);
     }
   }
 
@@ -424,7 +424,7 @@
     right: 0;
     z-index: 99;
     padding: 11px 23px 16px;
-    background: #fff;
+    background: var(--color-blanco);
     visibility: hidden;
     transform: translateY(-100%);
     transition:
@@ -449,7 +449,7 @@
     align-items: baseline;
     gap: 20px;
     padding: 5px 0;
-    color: #171717;
+    color: var(--color-negro);
     text-decoration: none;
     font-size: 15px;
     line-height: 1.1;
@@ -460,7 +460,7 @@
     width: 14px;
     font-family: "Times New Roman", Georgia, serif;
     font-size: 11px;
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
     opacity: 0.6;
   }
 
@@ -469,7 +469,7 @@
   .mobile-menu__link:focus-visible,
   .mobile-menu__link.is-active,
   .mobile-menu__link.is-pressed {
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
   }
 
   .mobile-menu__link.is-pressed .mobile-menu__number {
@@ -478,11 +478,11 @@
 
   /* after a tap only the pressed option stays blue */
   .mobile-menu.has-pressed .mobile-menu__link.is-active {
-    color: #171717;
+    color: var(--color-negro);
   }
 
   .mobile-menu.has-pressed .mobile-menu__link.is-pressed {
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
   }
 
   /* dark layer over the web so the menu stands out */
@@ -513,8 +513,8 @@
     height: 100svh;
     overflow: hidden;
     isolation: isolate;
-    background: #fff;
-    color: #171717;
+    background: var(--color-blanco);
+    color: var(--color-negro);
     padding-top: var(--header-height);
   }
 
@@ -531,7 +531,7 @@
 
   .stone-eyebrow {
     margin: 0 0 17px;
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -613,7 +613,7 @@
   }
 
   .gem:focus-visible {
-    outline: 1px solid #0d29c5;
+    outline: 1px solid var(--color-azul-simuero);
     outline-offset: 7px;
     border-radius: 50%;
   }
@@ -623,8 +623,8 @@
   .setting-section {
     position: relative;
     width: 100%;
-    background: #fff;
-    color: #171717;
+    background: var(--color-blanco);
+    color: var(--color-negro);
   }
 
   .setting-stage {
@@ -639,7 +639,7 @@
        and bottom padding so the material name is not stuck to the bottom edge */
     padding: var(--header-height) 20px clamp(36px, 7svh, 72px);
     overflow: hidden;
-    background: #fff;
+    background: var(--color-blanco);
   }
 
   .setting-copy {
@@ -649,7 +649,7 @@
 
   .setting-eyebrow {
     margin: 0 0 17px;
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -678,7 +678,7 @@
 
   .ring-line {
     fill: none;
-    stroke: #0d29c5;
+    stroke: var(--color-azul-simuero);
     stroke-width: 1.5px;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -699,8 +699,8 @@
   .catalog-section {
     position: relative;
     width: 100%;
-    background: #fff;
-    color: #171717;
+    background: var(--color-blanco);
+    color: var(--color-negro);
   }
 
   .catalog-stage {
@@ -711,7 +711,7 @@
     justify-content: center;
     gap: 28px;
     padding: var(--header-height) 0 32px;
-    background: #fff;
+    background: var(--color-blanco);
   }
 
   .catalog-copy {
@@ -722,7 +722,7 @@
 
   .catalog-eyebrow {
     margin: 0 0 17px;
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
     font-family: Georgia, serif;
     font-size: 9px;
     letter-spacing: 0.19em;
@@ -737,7 +737,7 @@
   }
 
   .catalog-card__link:focus-visible {
-    outline: 2px solid #0d29c5;
+    outline: 2px solid var(--color-azul-simuero);
     outline-offset: 4px;
   }
 
@@ -1053,8 +1053,8 @@ html.reduced-motion .catalog-card__img {
   .piece-section {
     position: relative;
     width: 100%;
-    background: #fff;
-    color: #171717;
+    background: var(--color-blanco);
+    color: var(--color-negro);
   }
 
   .piece-stage {
@@ -1063,7 +1063,7 @@ html.reduced-motion .catalog-card__img {
     height: 100svh;
     min-height: 650px;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-blanco);
   }
 
   /* ---------- TEXT: FIRST ELEMENT ---------- */
@@ -1083,7 +1083,7 @@ html.reduced-motion .catalog-card__img {
 
   .piece-eyebrow {
     margin: 0 0 18px;
-    color: #0d29c5;
+    color: var(--color-azul-simuero);
     font-family: Georgia, serif;
     font-size: 10px;
     letter-spacing: 0.19em;
@@ -1154,7 +1154,7 @@ html.reduced-motion .catalog-card__img {
     justify-content: center;
     gap: 22px;
 
-    background: #fff;
+    background: var(--color-blanco);
 
     opacity: 1;
     visibility: visible;
@@ -1185,8 +1185,8 @@ html.reduced-motion .catalog-card__img {
     border-radius: 50%;
 
     background:
-      linear-gradient(#fff, #fff) padding-box,
-      linear-gradient(135deg, #555, #f5f5f5, #888, #fff, #777, #eee) border-box;
+      linear-gradient(var(--color-blanco), var(--color-blanco)) padding-box,
+      linear-gradient(135deg, #555, #f5f5f5, #888, var(--color-blanco), #777, #eee) border-box;
 
     animation: ring-loading-spin 1.8s linear infinite;
   }
@@ -1281,8 +1281,8 @@ html.reduced-motion .piece-hint {
 .setting-eyebrow,
 .piece-eyebrow,
 .catalog-eyebrow {
-  color: #0d29c5;
-  font-family: "Times New Roman", Times, serif;
+  color: var(--color-azul-simuero);
+  font-family: var(--font-chapter);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.18em;
@@ -1405,7 +1405,7 @@ html.reduced-motion .piece-hint {
   position: relative;
   width: 100%;
   height: calc(100svh + 2800px);
-  background: #fff;
+  background: var(--color-blanco);
   isolation: isolate;
 }
 
@@ -1415,7 +1415,7 @@ html.reduced-motion .piece-hint {
   width: 100%;
   height: 100svh;
   overflow: hidden;
-  background: #fff;
+  background: var(--color-blanco);
 }
 
 .casting-particles {
@@ -1440,14 +1440,14 @@ html.reduced-motion .piece-hint {
   width: min(78vw, 390px);
   transform: translate(-50%, -50%);
   text-align: center;
-  color: #171717;
+  color: var(--color-negro);
   pointer-events: none;
 }
 
 .casting-eyebrow {
   margin: 0 0 16px;
-  color: #0d29c5;
-  font-family: "Times New Roman", Times, serif;
+  color: var(--color-azul-simuero);
+  font-family: var(--font-chapter);
   font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.18em;
@@ -1501,7 +1501,7 @@ html.reduced-motion .casting-stage {
 
 .casting-copy,
 .casting-copy * {
-  color: #000;
+  color: var(--color-negro);
   text-shadow: none !important;
 }
 
@@ -1510,7 +1510,7 @@ html.reduced-motion .casting-stage {
 }
 
 .casting-copy .casting-eyebrow {
-  color: #0d29c5;
+  color: var(--color-azul-simuero);
 }
 
 /* ==============================
@@ -1524,8 +1524,8 @@ html.reduced-motion .casting-stage {
     position: relative;
     width: 100%;
     height: calc(100svh + 120svh);
-    background: #fff;
-    color: #171717;
+    background: var(--color-blanco);
+    color: var(--color-negro);
   }
 
   html.reduced-motion .finish-section {
@@ -1546,7 +1546,7 @@ html.reduced-motion .casting-stage {
     align-items: center;
     justify-content: center;
     gap: 20px;
-    background: #fff;
+    background: var(--color-blanco);
   }
 
   .finish-copy {
@@ -1556,8 +1556,8 @@ html.reduced-motion .casting-stage {
 
   .finish-eyebrow {
     margin: 0 0 16px;
-    color: #0d29c5;
-    font-family: "Times New Roman", Times, serif;
+    color: var(--color-azul-simuero);
+    font-family: var(--font-chapter);
     font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.18em;
@@ -1593,7 +1593,7 @@ html.reduced-motion .casting-stage {
     width: 100%;
     aspect-ratio: 800 / 536;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-blanco);
     cursor: ew-resize;
     touch-action: pan-y; /* the page can still scroll vertically on touch */
     user-select: none;
@@ -1624,7 +1624,7 @@ html.reduced-motion .casting-stage {
     bottom: 0;
     left: 50%;
     width: 1px;
-    background: #171717;
+    background: var(--color-negro);
     outline-offset: 6px;
   }
 
@@ -1648,9 +1648,9 @@ html.reduced-motion .casting-stage {
     margin: -15px 0 0 -15px;
     display: grid;
     place-content: center;
-    border: 1px solid #171717;
+    border: 1px solid var(--color-negro);
     border-radius: 50%;
-    background: #fff;
+    background: var(--color-blanco);
     font-size: 14px;
     line-height: 1;
     transition: transform 0.2s ease;
@@ -1662,7 +1662,7 @@ html.reduced-motion .casting-stage {
   }
 
   .finish-handle:focus-visible {
-    outline: 2px solid #0d29c5;
+    outline: 2px solid var(--color-azul-simuero);
   }
 
   .finish-labels {
@@ -1744,8 +1744,8 @@ html.reduced-motion .casting-stage {
   position: relative;
   z-index: 30;
   padding: 64px 23px 32px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-blanco);
+  color: var(--color-negro);
   border-top: 1px solid #ededed;
 }
 
@@ -1758,8 +1758,8 @@ html.reduced-motion .casting-stage {
 
 .site-footer__label {
   margin: 0 0 18px;
-  color: #0d29c5;
-  font-family: "Times New Roman", Times, serif;
+  color: var(--color-azul-simuero);
+  font-family: var(--font-chapter);
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1775,7 +1775,7 @@ html.reduced-motion .casting-stage {
 }
 
 .site-footer a {
-  color: #171717;
+  color: var(--color-negro);
   text-decoration: none;
   transition: color 180ms ease;
 }
@@ -1788,20 +1788,20 @@ html.reduced-motion .casting-stage {
 }
 
 .site-footer__chapters span {
-  font-family: "Times New Roman", Times, serif;
+  font-family: var(--font-chapter);
   font-size: 11px;
-  color: #0d29c5;
+  color: var(--color-azul-simuero);
   opacity: 0.7;
 }
 
 .site-footer a:hover,
 .site-footer a:focus-visible {
-  color: #0d29c5;
+  color: var(--color-azul-simuero);
 }
 
 .site-footer a:focus-visible,
 .motion-toggle:focus-visible {
-  outline: 1px solid #0d29c5;
+  outline: 1px solid var(--color-azul-simuero);
   outline-offset: 4px;
 }
 
@@ -1827,7 +1827,7 @@ html.reduced-motion .casting-stage {
 
 .site-footer__socials a:hover,
 .site-footer__socials a:focus-visible {
-  border-color: #0d29c5;
+  border-color: var(--color-azul-simuero);
 }
 
 .site-footer__socials svg {
@@ -1850,7 +1850,7 @@ html.reduced-motion .casting-stage {
 
 .site-footer__brand {
   margin: 0;
-  font-family: "Times New Roman", Times, serif;
+  font-family: var(--font-chapter);
   font-size: 13px;
   letter-spacing: 0.04em;
   color: #777;
@@ -1862,8 +1862,8 @@ html.reduced-motion .casting-stage {
   padding: 9px 16px;
   border: 1px solid #d9d9d9;
   border-radius: 999px;
-  background: #fff;
-  color: #171717;
+  background: var(--color-blanco);
+  color: var(--color-negro);
   font: inherit;
   font-size: 11px;
   letter-spacing: 0.14em;
@@ -1875,8 +1875,8 @@ html.reduced-motion .casting-stage {
 }
 
 .motion-toggle:hover {
-  color: #0d29c5;
-  border-color: #0d29c5;
+  color: var(--color-azul-simuero);
+  border-color: var(--color-azul-simuero);
 }
 
 @media (min-width: 768px) {
